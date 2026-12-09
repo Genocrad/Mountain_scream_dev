@@ -261,6 +261,7 @@ local function RetargetFn(inst)
 end
 
 local function KeepTargetFn(inst, target)
+  
 	if inst._stalking then
 		return false
 	end
@@ -584,6 +585,9 @@ local function OnLoad(inst, data)
 		inst._engaged = data.engaged
 		inst._wants_despawn = data.wants_despawn
     inst._true_bossfight = data._true_bossfight
+    if inst._true_bossfight then
+      inst:RemoveTag("noepicmusic")
+    end
 	end
 	SyncPursueSleep(inst)
 end
@@ -677,7 +681,8 @@ local function fn()
 	inst:AddTag("largecreature")
 	inst:AddTag("epic")
 	inst:AddTag("mountain_screamer")
-
+  inst:AddTag("noepicmusic")
+  
 	inst.DynamicShadow:SetSize(4, 2.5)
 	inst.Transform:SetFourFaced()
 
@@ -687,7 +692,15 @@ local function fn()
   
 	inst:SetPhysicsRadiusOverride(1.2)
 	MakeGiantCharacterPhysics(inst, 500, inst.physicsradiusoverride)
-
+  
+  inst:DoPeriodicTask(1, function(inst) 
+    if not inst:HasTag("noepicmusic") then
+      if ThePlayer then
+        ThePlayer:PushEvent("triggeredevent", { name = "ms_screamer", level = 1})
+      end
+    end
+  end)
+  
 	inst.entity:SetPristine()
 
 	if not TheWorld.ismastersim then

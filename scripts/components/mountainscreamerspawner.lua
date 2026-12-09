@@ -277,6 +277,7 @@ function self:SpawnBossEncounter(totem)
         return
       end
       screamer._true_bossfight = true
+      screamer:RemoveTag("noepicmusic")
       screamer.Transform:SetPosition(sx, 0, sz)
       _screamer = screamer  
       inst:ListenForEvent("onremove", OnScreamerRemoved, screamer)

@@ -231,7 +231,6 @@ local function OnAttacked(player, data)
             --For a valid server side check, attacker must be non-nil
             (data.attacker ~= nil and
             not data.attacker:HasAnyTag(NON_DANGER_TAGS))) then
-
         MS_StartDanger(player)
     end
 end
