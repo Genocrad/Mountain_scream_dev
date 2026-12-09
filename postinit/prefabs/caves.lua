@@ -11,9 +11,9 @@ local function onterraformingfinished(inst)
   spawner.generating = true
   inst.components.dungeonwallspawner:SpawnMainEntrance()
   local x, y = TheWorld.net.components.dungeonmapoverwatch:GetPointForLevel(11)
-  inst.components.dungeonwallspawner:SpawnCaveLayout(x,y-120, 10, 4)
+  inst.components.dungeonwallspawner:SpawnCaveLayout(x,y-120, 20, 4, 11)
   local x, y = TheWorld.net.components.dungeonmapoverwatch:GetPointForLevel(12)
-  inst.components.dungeonwallspawner:SpawnCaveLayout(x,y-120, 20, 6)
+  inst.components.dungeonwallspawner:SpawnCaveLayout(x,y-120, 30, 6, 12)
   -- SpawnWallsAroundPoint(level, wall, size, normal_tile, technical_tile)
   inst.components.dungeonwallspawner:SpawnWallsAroundPoint(2, "", 65, WORLD_TILES.MS_MOUNTAIN_LOW_2, WORLD_TILES.MS_MOUNTAIN_LOW_2_TECHNICAL)
   inst.components.dungeonwallspawner:SpawnWallsAroundPoint(3, "", 45, WORLD_TILES.MS_MOUNTAIN_LOW_2, WORLD_TILES.MS_MOUNTAIN_LOW_2_TECHNICAL)
@@ -64,7 +64,8 @@ AddPrefabPostInit("cave", function(inst)
     --     0.4, 64
     -- )
  if not TheNet:IsDedicated() then
-  inst.entity:AddWaveComponent()
+    inst:AddComponent("ms_dynamicmusic")
+    inst.entity:AddWaveComponent()
     inst.WaveComponent:SetWaveParams(13.5, 2.5, -3)    			-- wave texture u repeat, forward distance between waves
     inst.WaveComponent:SetWaveSize(80, 3.5)							-- wave mesh width and height
     inst.WaveComponent:SetWaveMotion(.3, .5, .35) 
@@ -89,10 +90,14 @@ AddPrefabPostInit("cave", function(inst)
   if not TheWorld.ismastersim then
     return inst
   end
+  inst:AddComponent("bonestructurerespawner")
   inst:AddComponent("dungeonwallspawner")
   inst:AddComponent("dungeoncontentspawner")
   inst:AddComponent("mountainbutterflyspawner")
   inst:AddComponent("avalanchecontroller")
+  inst:AddComponent("mountainscreamerspawner")
+  inst:AddComponent("bonefurniturewatcher")
+  
   inst.onterraformingfinished = onterraformingfinished
   inst:ListenForEvent("terraforming_finished", inst.onterraformingfinished)
 

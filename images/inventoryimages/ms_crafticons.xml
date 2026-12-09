@@ -1,1 +1,1 @@
-<Atlas><Texture filename="ms_crafticons.tex" /><Elements><Element name="ms_crafticon.tex" u1="0.00390625" u2="0.99609375" v1="0.00390625" v2="0.99609375" /></Elements></Atlas>
+<Atlas><Texture filename="ms_crafticons.tex" /><Elements><Element name="ms_crafticon.tex" u1="0.001953125" u2="0.498046875" v1="0.00390625" v2="0.99609375" /><Element name="ms_bone_crafticon.tex" u1="0.501953125" u2="0.998046875" v1="0.00390625" v2="0.99609375" /></Elements></Atlas>

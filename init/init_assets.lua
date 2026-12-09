@@ -55,6 +55,7 @@ Assets = {
 	Asset("ANIM", "anim/player_wx78_actions.zip"), -- tornado sorbet transform
 	Asset("ANIM", "anim/player_actions_ms_umbrella_glide.zip"),
   Asset("ANIM", "anim/player_incapacitated.zip"), -- For grab attack of ms
+  Asset("ANIM", "anim/player_mountain_scream.zip"), -- For the screamerhat
 	Asset("SHADER", "shaders/cave_vertical_shader.ksh"),
 	Asset("SHADER", "shaders/mountain_vertical_shader.ksh"),
 	Asset("SHADER", "shaders/clickable_vertical_shader.ksh"),
@@ -170,6 +171,18 @@ local MOUNTAIN_ITEMS = {
 	"ms_poisoned_apple",
 	"ms_geode_ore",
 	"ms_butterfly", -- placeholder inv icon; replace art in mountain_items atlas later
+  "screamerhat",
+  "screamerhat_broken",
+  "screamer_hair",
+  "screamer_totem",
+  "ms_weird_bone_1",
+  "ms_weird_bone_2",
+  "ms_weird_bone_3",
+  "screamer_sewingkit",
+  "ms_bone_torch",
+  "ms_bone_flowervase",
+  "ms_bone_chair",
+  "ms_bone_table",
 }
 for _, v in ipairs(MOUNTAIN_ITEMS) do
 	RegisterInventoryItemAtlas(MOUNTAIN_ITEMS_ATLAS, v..".tex")

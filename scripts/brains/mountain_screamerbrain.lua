@@ -55,6 +55,7 @@ local function GetLoiterPos(inst)
 end
 
 local function ChooseAttackRangeCombat(inst)
+  c_announce("im ranguing")
   local target = inst.components.combat.target
 	if target == nil or not target:IsValid() or target:GetDistanceSqToInst(inst) < inst.ranged_detect*inst.ranged_detect then
 		return false
@@ -93,7 +94,7 @@ function Mountain_ScreamerBrain:OnStart()
 							WhileNode(function() return ShouldChase(self.inst) end, "chase and attack",
                 PriorityNode({
                   IfNode(function() 
-                    if self.inst.components.combat.target ~= nil and self.inst.components.combat.target:IsValid() then
+                    if self.inst.components.combat.target ~= nil and self.inst.components.combat.target:IsValid() and not self.inst._true_bossfight then
                       if self.inst:GetDistanceSqToInst(self.inst.components.combat.target) > self.inst.ranged_detect*self.inst.ranged_detect and not self.inst.components.timer:TimerExists("ranged_retaliation_cd")  then
                         return true
                       end

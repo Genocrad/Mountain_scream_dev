@@ -258,7 +258,9 @@ AddStategraphState("wilson",
               end
               inst:Hide()
               inst.DynamicShadow:Enable(false)
-              inst._isusingmsdoor:set(2)
+              inst:DoTaskInTime(1, function(inst)
+                inst._isusingmsdoor:set(2)
+              end)
               
               return
             end
@@ -285,7 +287,7 @@ AddStategraphState("wilson",
       and inst.sg.statemem.target.components.teleporter ~= nil then
         inst.sg.statemem.target.components.teleporter:UnregisterTeleportee(inst)
       end
- 
+      inst._isusingmsdoor:set(3)
     end,
   }
 )
@@ -624,3 +626,121 @@ AddStategraphState("wilson",
 		end,
 	}
 )
+
+-- For the screamerhat
+
+-- Action Overwrite
+
+AddStategraphPostInit("wilson", function(sg)
+  local actions = sg.actionhandlers
+  local index_table
+  for k,v in pairs(actions) do
+    print(k.id)
+    if k.id == "CASTSPELL" then
+      index_table = k
+    end
+  end
+  local old_deststate = actions[index_table].deststate
+  actions[index_table].deststate = function(inst, action)
+    if action.invobject ~= nil and action.invobject.components.spellcaster and action.invobject.components.spellcaster.deststate then
+      return action.invobject.components.spellcaster.deststate(inst, action) or old_deststate(inst, action)
+    end
+    return old_deststate(inst, action)
+  end
+end)
+
+
+AddStategraphState("wilson",
+	State{
+		name = "ms_scream_pre",
+		tags = { "nopredict", "scream"},
+		onenter = function(inst)
+			ForceStopHeavyLifting(inst)
+			inst.components.locomotor:Stop()
+			inst.components.locomotor:Clear()
+			inst:ClearBufferedAction()
+			inst.AnimState:PlayAnimation("scream1_pre")
+		end,
+    
+    events = {
+      EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+          inst.sg:GoToState("ms_scream")
+				end
+			end),
+    },
+
+	}
+)
+
+AddStategraphState("wilson",
+	State{
+		name = "ms_scream",
+		tags = { "nopredict", "scream"},
+		onenter = function(inst)
+			inst.AnimState:PlayAnimation("scream2_loop", true)
+		end,
+    
+    onupdate = function(inst)
+      local x,y,z = inst.Transform:GetWorldPosition()
+      for i, v in ipairs(TheSim:FindEntities(x, y, z, TUNING.SCREAMERHAT.RANGE, {"_health", "_combat"}, {"NOCLICK", "FX", "DECOR", "playerghost", "INLIMBO", "player"})) do
+        if not v.components.health:IsDead() and not inst.components.combat:IsAlly(v) and v.components.hauntable and v.components.hauntable.panicable then
+          v.components.hauntable:Panic(TUNING.SCREAMERHAT.PANIC_TIME)
+        end
+      end
+    end,
+    
+    onexit = function(inst)
+      inst.AnimState:PlayAnimation("scream1_pst")
+		end,
+	}
+)
+
+
+AddStategraphState("wilson",
+	State{
+		name = "ms_scream_pst",
+		tags = { "nopredict", "scream"},
+		onenter = function(inst)
+			inst.AnimState:PlayAnimation("scream1_pst")
+		end,
+    
+    events = {
+      EventHandler("animover", function(inst)
+				if inst.AnimState:AnimDone() then
+          inst.sg:GoToState("idle")
+				end
+			end),
+    },
+	}
+)
+
+AddStategraphState("wilson",
+  State{
+    name = "ms_sacrifice_armor",
+		tags = { "doing", "busy", "nodangle", "keep_pocket_rummage" },
+
+        onenter = function(inst, donor)
+            inst.sg:SetTimeout(TUNING.LONGEST_ACTION_TIMEOUT)
+            inst.components.locomotor:Stop()
+            inst.sg.statemem.donor = donor
+            inst.SoundEmitter:PlaySound("dontstarve/wilson/make_trap", "make")
+            inst.AnimState:PlayAnimation(inst.sg.statemem.dohighaction and "construct_pre" or "build_pre")
+            inst.AnimState:PushAnimation(inst.sg.statemem.dohighaction and "construct_loop" or "build_loop", true)
+        end,
+        
+        ontimeout = function(inst)
+            inst.SoundEmitter:KillSound("make")
+            inst.AnimState:PlayAnimation(inst.sg.statemem.dohighaction and "construct_pst" or "build_pst")
+            inst.sg:RemoveStateTag("busy")
+            inst:PerformBufferedAction()
+        end,
+        
+        onexit = function(inst)
+            inst.SoundEmitter:KillSound("make")
+            if inst.bufferedaction == inst.sg.statemem.action and
+            (inst.components.playercontroller == nil or inst.components.playercontroller.lastheldaction ~= inst.bufferedaction) then
+                inst:ClearBufferedAction()
+            end
+        end,
+    })

@@ -38,7 +38,7 @@ TUNING.MS_LEVEL_AVALANCHE = {
   [15] = { player_causes = 0.0, size = 0},
 }
 -- terraformer offsets: index 0 unused conceptually; values for levels 1..
-TUNING.MS_TERRAFORMER_OFFSET_X = {0, 140, 140, 140, 140, 0,     0,    0,  0,   0,    -140,   -140,  -140}
+TUNING.MS_TERRAFORMER_OFFSET_X = {0, 140, 140, 140, 140, 0,     0,    0,  0,   0,    -140,   100,  -140}
 TUNING.MS_TERRAFORMER_OFFSET_Y = {0, 0,   0,   0,   0,   140  , 140 , 70, 70,  140,  0,       0,    0}
 
 TUNING.MS_CAVES_START = 10
@@ -281,22 +281,7 @@ TUNING.MS_LEVEL_CONTENTS = {
 		},
 		-- Side cave rooms. Key must equal SpawnCaveLayout(..., level) in caves.lua (currently 4).
 		-- 侧洞房间。层号须与 caves.lua 中 SpawnCaveLayout(..., level) 一致（当前为 4）。
-		cave = {
-			distributepercent = 0.22,
-			distributeprefabs = {
-				mountain_stalagmite = 3.0,
-				mountain_cockroach_nest = 2.1,
-				mountain_stalactite = 3.0,
-				mountain_gravel_pile = 1.0,
-				mushtree_small = 1.0,
-				ms_geode_rock = 0.6,
-				ms_copper_rock = 0.6,
-				ms_alu_rock = 0.6,
-				ms_coal_rock = 0.6,
-				rock2 = 1.0,
-				ms_giant_boulder_rock = 0.5,
-			},
-		},
+
 	},
 	[5] = {
 		distributepercent = 0.12,
@@ -369,22 +354,7 @@ TUNING.MS_LEVEL_CONTENTS = {
 		},
 		-- Side cave rooms. Key must equal SpawnCaveLayout(..., level) in caves.lua (currently 6).
 		-- 侧洞房间。层号须与 caves.lua 中 SpawnCaveLayout(..., level) 一致（当前为 6）。
-		cave = {
-			distributepercent = 0.22,
-			distributeprefabs = {
-				mountain_stalagmite = 3.0,
-				mountain_cockroach_nest = 2.1,
-				mountain_stalactite = 3.0,
-				ms_copper_rock = 1,
-				ms_alu_rock = 1,
-				ms_coal_rock = 1,
-				ms_geode_rock = 1,
-				mountain_gravel_pile = 1.0,
-				mushtree_small = 1.0,
-				rock2 = 1.0,
-				ms_giant_boulder_rock = 0.8,
-			},
-		},
+		
 	},
 	[7] = {
 		distributepercent = 0.1,
@@ -530,23 +500,194 @@ TUNING.MS_LEVEL_WALL_CONTENTS = {
 			ms_wall_bush = 0,
 		},
   },
-  [9] = {
-    distributepercent = 0.2,
-		distributeprefabs = {
-			ms_wall_stone = 1.0,
-		},
+}
+
+TUNING.MS_SPAWNKEYS = {
+  none = {
+    ground = {
+      distributepercent = 0,
+      distributeprefabs = {},
+    },
+    walls = {
+      distributepercent = 0,
+      distributeprefabs = {},
+    }
   },
-  [10] = {
-    distributepercent = 0.2,
-		distributeprefabs = {
-			ms_wall_stone = 1.0,
-		},  
+  bone = {
+    ground = {
+      distributepercent = 0.2,
+      distributeprefabs = {
+        boneshard = 3.0,
+        houndbone = 1.0,
+        skeleton_notplayer = 0.1,
+        skeleton_notplayer_1 = 0.1,
+        skeleton_notplayer_2 = 0.1,
+      },
+    },
+    walls = {
+      distributepercent = 0,
+      distributeprefabs = {},
+    }
   },
-  [11] = {
-    distributepercent = 0.2,
-		distributeprefabs = {
-			ms_wall_stone = 1.0,
-		},  
+  level_11 = {
+    ground = {
+			distributepercent = 0.22,
+			distributeprefabs = {
+				mountain_stalagmite = 3.0,
+				mountain_cockroach_nest = 2.1,
+				mountain_stalactite = 3.0,
+				mountain_gravel_pile = 1.0,
+				mushtree_small = 1.0,
+				ms_geode_rock = 0.6,
+				ms_copper_rock = 0.6,
+				ms_alu_rock = 0.6,
+				ms_coal_rock = 0.6,
+				rock2 = 1.0,
+				ms_giant_boulder_rock = 0.5,
+			},
+    },
+    walls = {
+      distributepercent = 0.3,
+      distributeprefabs = {
+        ms_wall_stone = 1.0,
+      },
+    }
+  },
+  level_12 = {
+    ground = {
+			distributepercent = 0.22,
+			distributeprefabs = {
+				mountain_stalagmite = 3.0,
+				mountain_cockroach_nest = 2.1,
+				mountain_stalactite = 3.0,
+				ms_copper_rock = 1,
+				ms_alu_rock = 1,
+				ms_coal_rock = 1,
+				ms_geode_rock = 1,
+				mountain_gravel_pile = 1.0,
+				mushtree_small = 1.0,
+				rock2 = 1.0,
+				ms_giant_boulder_rock = 0.8,
+			},
+    },
+    walls = {
+      distributepercent = 0.3,
+      distributeprefabs = {
+        ms_wall_stone = 1.0,
+      },
+    }
+  },
+}
+local function SwapDoor(x,y)
+  -- This should always be the case. Otherwise, the doors are missing, redo the worldgen.
+  local tp = TheSim:FindEntities(x, 0, y, 40, {"ms_teleporter"})[1]
+  local othertp = tp.components.teleporter.targetTeleporter 
+  local bonetp = SpawnPrefab("ms_cave_entrance_bone")
+  local otherbonetp = SpawnPrefab("ms_cave_exit_bone")
+  local x,y,z = tp.Transform:GetWorldPosition()
+  local rot = tp.Transform:GetRotation()
+  bonetp.Transform:SetPosition(x,y,z)
+  bonetp.Transform:SetRotation(rot)
+  x,y,z = othertp.Transform:GetWorldPosition()
+  rot = othertp.Transform:GetRotation()
+  otherbonetp.Transform:SetPosition(x,y,z)
+  otherbonetp.Transform:SetRotation(rot)
+  bonetp.components.teleporter.teleport_offset = tp.components.teleporter.teleport_offset
+  otherbonetp.components.teleporter.teleport_offset = othertp.components.teleporter.teleport_offset
+  tp:Remove()
+  othertp:Remove()
+  bonetp:SetExitTarget(otherbonetp)
+  otherbonetp:SetExitTarget(bonetp)  
+end
+
+local function AddRespawn(inst)
+  TheWorld.components.bonestructurerespawner:AddStructureToRespawn(inst)
+end
+-- Remember: 0,0 is top middle of the room
+-- Register prefabs with {prefab, x, y, z, rot, customfn}
+-- I ended up not using tags for now, but im sure it will get some use.
+TUNING.NONRND_ROOMS = {
+  screamer_throne = {
+    form = {"round", "tri", "rect"},
+    doors = "_bone",
+    spawnkey = "bone",
+    fn = SwapDoor,
+    checkfn = function(depth, level, tags) if depth > 3 and math.random()>0.05 then return true end return false end,
+    tags = {"screamer_lair"},
+    max_count = 1,
+    min_count = 1,
+    prefabs = {
+      {"ms_bone_throne", 0, 0, -10},
+      {"ms_bone_torch", -2, 0, -12, nil, function(inst) inst:LightPermFire() AddRespawn(inst) end},
+      {"ms_bone_torch"  ,2, 0, -12, nil, function(inst) inst:LightPermFire() AddRespawn(inst) end},
+      {"ms_bone_torch", -8, 0, -18, nil, function(inst) inst:LightPermFire() AddRespawn(inst) end},
+      {"ms_bone_torch",  8, 0, -18, nil, function(inst) inst:LightPermFire() AddRespawn(inst) end},
+      {"ms_bone_stake_2", 4, 0, -10, nil, AddRespawn},
+      {"ms_bone_stake_3", 8, 0, -10, nil, AddRespawn},
+      {"ms_bone_stake_2", -4, 0, -10, nil, AddRespawn},
+      {"ms_bone_stake_3", -8, 0, -10, nil, AddRespawn},
+      {"ms_bone_chest", -5.5, 0, -8, nil, AddRespawn},
+      {"ms_bone_chest", -7, 0, -14, nil, AddRespawn},
+      {"ms_bone_chest", -4, 0, -12, nil, AddRespawn},
+      {"ms_bone_chest", 5.5, 0, -8, nil, AddRespawn},
+      {"ms_bone_chest", 7, 0, -14, nil, AddRespawn},
+      {"ms_bone_chest", 4, 0, -12, nil, AddRespawn},
+      {"ms_screamer_trigger", 0, 0, -16},
+    }
+  },
+  dine_hall = {
+    form = {"round", "tri", "rect"},
+    doors = "_bone",
+    spawnkey = "bone",
+    fn = SwapDoor,
+    tags = {"screamer_lair"},
+    max_count = 1,
+    min_count = 1,
+    checkfn = function(depth, level, tags) if depth > 3 and math.random()>0.05 then return true end return false end,
+    prefabs = {
+      {"ms_bone_table", 0, 0, -14, nil, function(inst) local vase = SpawnPrefab("ms_bone_flowervase") inst.components.furnituredecortaker:AcceptDecor(vase) AddRespawn(inst) end},
+      {"ms_bone_chandelier", 0, 0, -14},
+      {"ms_bone_chair", -3, 0, -14, 0, nil, AddRespawn},
+      {"ms_bone_chair", 3, 0, -14, 180, nil, AddRespawn},
+      {"skeleton", 2, 0, -6, nil, AddRespawn},
+      {"ms_hat_spawner", 2, 0, -6, nil, AddRespawn},
+      {"skeleton", -3, 0, -6, nil, AddRespawn},
+      {"ms_hat_spawner", -3, 0, -6, nil, AddRespawn},
+      {"skeleton", -7, 0, -10, nil, AddRespawn},
+      {"ms_hat_spawner", -7, 0, -10, nil, AddRespawn},
+      {"skeleton", 8, 0, -10, nil, AddRespawn},
+      {"ms_hat_spawner", 8, 0, -10, nil, AddRespawn},
+      {"skeleton", 6, 0, -20, nil, AddRespawn},
+      {"ms_hat_spawner", 6, 0, -20, nil, AddRespawn},
+      {"skeleton", -6, 0, -17.5, nil, AddRespawn},
+      {"ms_hat_spawner", -6, 0, -17.5, nil, AddRespawn},
+      {"skeleton", 9.5, 0, -18, nil, AddRespawn},
+      {"ms_hat_spawner", 9.5, 0, -18, nil, AddRespawn},
+      {"ms_bone_chest", 10, 0, -12, nil, AddRespawn},
+      {"ms_bone_chest", 10, 0, -14, nil, AddRespawn},
+      {"ms_bone_chest", 10, 0, -16, nil, AddRespawn},
+      {"ms_screamer_trigger", 0, 0, -16},
+      }
+  },
+  dirt_room = {
+    form = {"round", "tri", "rect"},
+    doors = "_bone",
+    fn = SwapDoor,
+    tags = {"screamer_lair"},
+    max_count = 1,
+    min_count = 1,
+    checkfn = function(depth, level, tags) if depth > 3 and math.random()>0.05 then return true end return false end,
+    spawnkey = "bone",
+    prefabs = {
+      {"ms_bone_pile_normal", 2, 0, -5 },
+      {"ms_bone_pile_normal", 6, 0, -12 },
+      {"ms_bone_pile_normal", 6.5, 0, -18 },
+      {"ms_bone_pile_normal", -4, 0, -6 },
+      {"ms_bone_pile_normal", -7, 0, -10 },
+      {"ms_bone_pile_normal", -5, 0, -20 },
+      {"ms_bone_pile", 0, 0, -14 },
+      {"ms_screamer_trigger", 0, 0, -16},
+    }
   },
 }
 
@@ -1025,8 +1166,35 @@ TUNING.MS_BONE_STRUCTURES = {
 	CHANDELIER_WORK_LEFT = 3,
 	RESTORE_TIME = TUNING.TOTAL_DAY_TIME * 2,
 	LOOT = "goldnugget",
+  BURN_TIME_TORCH = TUNING.TOTAL_DAY_TIME * 2
 }
 
+TUNING.MS_HAT_SPAWNER = {
+  LOOTS = {
+    armorslurper = 4,
+    onemanband = 4,
+    umbrella = 4,
+    featherfan = 4,
+    goggleshat = 4,
+    tophat = 4,
+    winterhat = 4,
+    beefalohat = 4,
+    rainhat = 4,
+    raincoat = 4,
+    sweatervest = 4,
+    trunkvest_summer = 4,
+    trunkvest_winter = 4,
+    reflectivevest = 4,
+    -- Rarer stuff
+    deserthat = 1,
+    sewing_kit = 1,
+    armorwood = 1,
+    beehat = 1,
+    footballhat = 1,
+    woodcarvedhat = 1,
+    cookiecutterhat = 1,
+  }
+}
 -- mountain_aluminum_dagger（铝剑；只能投掷；落地自捡）
 TUNING.MOUNTAIN_ALUMINUM_DAGGER = {
 	USES = 25,
@@ -1096,6 +1264,35 @@ TUNING.MOUNTAIN_HELMET_COPPER = {
 TUNING.HAT_TINFOIL = {
   CONDITION = 100,
   ABSORTION = 0.6,
+}
+
+TUNING.SCREAMERHAT = {
+  CONDITION = 800,
+  ABSORTION = 0.8,
+  RANGE = 16,
+  PANIC_TIME = 2,
+  COUNTER = 2,
+  COUNTER_VARIANCE = 2,
+  DECAY = 20,
+  HEAL = 4,
+}
+
+-- Special sewing kit
+TUNING.SCREAMER_SEWINGKIT = {
+  USES = 5,
+  USE_TO_REPAIR = {
+    screamerhat = 5,
+    antlionhat = 1,
+    skeletonhat = 5,
+    hivehat = 3,
+  }
+}
+
+-- Summon Item
+TUNING.SCREAMER_TOTEM = {
+  DISTANCE = 30,
+  DELAY_SUMMON = 10,
+  DELAY_VARIANCE = 10,
 }
 
 -- mountain_super_gildedaxe / pickaxe / shovel
@@ -1279,7 +1476,9 @@ TUNING.MOUNTAIN_GOLEM = {
 -- Mountain Screamer（尖啸者）
 --------------------------------------------------------------------------
 TUNING.MOUNTAIN_SCREAMER = {
-	HEALTH = 16000,               -- 最大生命
+	HEALTH = 8000,               -- 最大生命
+  HEALTH_LEAVE = 5000,               -- For pre-boss encounter
+  ENRAGED_HEALTH = 2000,
 	DAMAGE = 50,                  -- 右手近战伤害
   DAMAGE_CHOMP = 20,           -- Damage for the eating. Smaller as it ingores armour)
 	ATTACK_PERIOD = 3,           -- 攻击间隔（秒）
@@ -1288,6 +1487,7 @@ TUNING.MOUNTAIN_SCREAMER = {
 	SPEED = 2,                 	 -- 基础移动速度
 	COMBAT_RANGE = 20,           -- 活动范围（距苏醒点）
 	DEAGGRO_DIST = 35,           -- 脱战距离
+  HIT_HEAL = 30,
   
   WEIGHTS_SMALL = {
     cast_rancor = 4,
@@ -1299,7 +1499,11 @@ TUNING.MOUNTAIN_SCREAMER = {
     scream_pre = 1,
     cast_rancor = 1,
   },
-  
+  WEIGHTS_NONBOSS = {
+    blink_out = 8,
+    attack = 16,
+    scream = 1,
+  },
   BIG_SPECIAL_CD  = 25,        -- Cooldowns for our special attacks.
   SMALL_SPECIAL_CD = 15,
   BIG_SPECIAL_DEVIATION  = 5,        
@@ -1331,7 +1535,7 @@ TUNING.MOUNTAIN_SCREAMER = {
 	SCREAM_BLOODING_FX_SPEED_MIN = 8,
 	SCREAM_BLOODING_FX_SPEED_MAX = 10,
 	SCREAM_BLOODING_FX_SPAWN_Y = 1.2,
-	SCREAM_BLOODING_FX_LAND_Y = 2.5,
+	SCREAM_BLOODING_FX_LAND_Y = 4,
 	SCREAM_BLOODING_FX_HIT_DIST = 0.75,
   
 	SCREAM_FACE_HIT_HEIGHT = 3,  -- 铝器砸脸投掷瞄准高度（相对地面）
@@ -1367,17 +1571,38 @@ TUNING.MOUNTAIN_SCREAMER = {
 	DESTROY_WORK_RADIUS = 3,
 
 	-- 夜间注视遭遇（刷出候选仍用 IsInstInMSOverWorld；追击改软校验，掉落换层可跟上）
-	STALK_SPAWN_CHANCE = 0.9,    -- 入夜基础出现概率，默认20%，测试阶段调的比较大
+	STALK_SPAWN_TIME = TUNING.TOTAL_DAY_TIME,
+  STALK_SPAWN_CHANCE = 0.9,    -- 入夜基础出现概率，默认20%，测试阶段调的比较大
 	STALK_SPAWN_DELAY_MIN = 5,   -- 入夜后刷出延迟下限（秒）
 	STALK_SPAWN_DELAY_MAX = 10,  -- 入夜后刷出延迟上限（秒）
-	STALK_SPAWN_DIST_MIN = 6,    -- 刷出/跟随落点距玩家最小
-	STALK_SPAWN_DIST_MAX = 10,   -- 刷出/跟随落点距玩家最大
-	STALK_FOLLOW_DIST = 15,      -- 同层走出该距离后 disappear→appear 跟上
+	STALK_SPAWN_DIST_MIN = 20,    -- 刷出/跟随落点距玩家最小
+	STALK_SPAWN_DIST_MAX = 24,   -- 刷出/跟随落点距玩家最大
+	STALK_FOLLOW_DIST = 26,      -- 同层走出该距离后 disappear→appear 跟上
 	-- 跨层/坠落追击（参考 falcon：level nil 中途粘住，落地后再瞬移）
 	CROSS_FLOOR_DIST = 45,       -- 与目标水平距离超过此值视为换层/坠落，触发瞬移追击
 	LOST_TARGET_TIME = 12,       -- 目标彻底离开山域多久后放弃（秒）
-
+  RESPAWN_TIME = 1, --TUNING.TOTAL_DAY_TIME * 4,
+  
+  EAT_HEAL_SMALL = 100,              -- not a full skeleton, so heal less.
 	EAT_HEAL = 500,              -- 吃骷髅回血量
 	EAT_RANGE = 15,              -- 搜寻骷髅范围
 	EAT_DIST = 2.5,              -- 开始进食的距离
+  PREFAB_TO_ANIM = {           -- A lookup table for animation to play during the grab. 
+    merm = "boat_jump_loop",
+    merm_shadow = "boat_jump_loop",
+    mermguard = "boat_jump_loop",
+    mermguard_shadow = "boat_jump_loop",
+    merm_lunar = "boat_jump_loop",
+    mermguard_lunar = "boat_jump_loop",
+    pigman = "boat_jump_loop",
+    bunnyman = "boat_jump_loop",
+    spider = "boat_jump",
+    spider_warrior = "boat_jump",
+    spider_hider = "boat_jump",
+    spider_spitter = "boat_jump",
+    spider_dropper = "boat_jump",
+    spider_moon = "boat_jump",
+    spider_healer = "boat_jump",
+    spider_water = "boat_jump",
+  }
 }

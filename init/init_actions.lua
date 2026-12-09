@@ -259,3 +259,65 @@ ACTIONS.COOK.stroverridefn = function(act)
 		return old_cook_stroverridefn(act)
 	end
 end
+
+
+-- Stuff to consume armor 
+local MS_ARMOR_EAT = Action({ priority = 10})
+MS_ARMOR_EAT.id = "MS_ARMOR_EAT"
+MS_ARMOR_EAT.str = "Sacrifice armor"
+
+MS_ARMOR_EAT.fn = function(act)
+	if act.doer == nil or act.doer.sg == nil or act.target == nil or act.invobject == nil then
+    return false
+	end
+  local statement, reason = act.target.components.ms_armoreater:TestTooConsume(act.invobject)
+	if not statement then
+    return false, reason
+  end
+  return true
+end
+
+AddAction(MS_ARMOR_EAT)
+
+AddComponentAction("USEITEM", "armor", function(inst, doer, target, actions)
+ 
+	if target == nil then
+		return
+  elseif target:HasTag("ms_armoreater") then
+    table.insert(actions, ACTIONS.MS_ARMOR_EAT)
+    return
+  else
+    return
+  end
+end)
+
+AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.MS_ARMOR_EAT, "ms_sacrifice_armor"))
+
+--Special sewing kit functionality
+local MS_SEW = Action({ priority = 10})
+MS_SEW.id = "MS_SEW"
+MS_SEW.str = "Repair"
+
+MS_SEW.fn = function(act)
+	if act.doer == nil or act.doer.sg == nil or act.target == nil or act.invobject == nil then
+    return false
+	end
+  local statement = act.invobject.components.screamersewingkit:Repair(act.target)
+  return statement
+end
+
+AddAction(MS_SEW)
+
+AddComponentAction("USEITEM", "screamersewingkit", function(inst, doer, target, actions)
+ 
+	if target == nil then
+		return
+  elseif TUNING.SCREAMER_SEWINGKIT.USE_TO_REPAIR[target.prefab] then
+    table.insert(actions, ACTIONS.MS_SEW)
+    return
+  else
+    return
+  end
+end)
+
+AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.MS_SEW, "domediumaction"))

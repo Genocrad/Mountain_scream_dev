@@ -6,12 +6,26 @@ local AOEUtil = require("aoeutil")
 -- Some stuff for grab targets
 --------------------------------------------------------------------------
 
+local function SoundPath(inst, event)
+    return inst:SoundPath(event)
+end
+
 local function DoHurtSound(inst)
+  if inst:HasTag("player") then
     if inst.hurtsoundoverride ~= nil then
         inst.SoundEmitter:PlaySound(inst.hurtsoundoverride, nil, inst.hurtsoundvolume)
     elseif not inst:HasTag("mime") then
         inst.SoundEmitter:PlaySound((inst.talker_path_override or "dontstarve/characters/")..(inst.soundsname or inst.prefab).."/hurt", nil, inst.hurtsoundvolume)
     end
+  elseif inst:HasTag("merm") then
+    inst.SoundEmitter:PlaySound(inst.sounds.hit)
+  elseif inst:HasTag("spider") then
+    inst.SoundEmitter:PlaySound(SoundPath(inst, "hit_response"))
+  elseif inst:HasTag("manrabbit") then
+    inst.SoundEmitter:PlaySound("dontstarve/creatures/bunnyman/hurt")
+  elseif inst:HasTag("pig") then
+    inst.SoundEmitter:PlaySound("dontstarve/pig/oink")
+  end
 end
 
 --------------------------------------------------------------------------
@@ -61,7 +75,8 @@ end
 local function DoAttack(inst, swipe_angle, hardlanding, givetempprotection, isgrab) 
   local x,y,z = inst.Transform:GetWorldPosition()
   local angle = -math.rad(inst.Transform:GetRotation())
-  for i, v in ipairs(TheSim:FindEntities(x, y, z, TUNING.MOUNTAIN_SCREAMER.ATTACK_RANGE, {"_health"}, {"NOCLICK", "FX", "DECOR", "playerghost", "INLIMBO", "tempnontarget", "mountain_screamer"})) do       
+  -- +0.3 As otherwise you can just hit it with a spear.
+  for i, v in ipairs(TheSim:FindEntities(x, y, z, TUNING.MOUNTAIN_SCREAMER.ATTACK_RANGE+0.3, {"_health"}, {"NOCLICK", "FX", "DECOR", "playerghost", "INLIMBO", "tempnontarget", "mountain_screamer"})) do       
     if v:IsValid() and not v.components.health:IsDead() then
       local vx, vy, vz = v.Transform:GetWorldPosition()
       if IsWithinAngle(Vector3(x-math.cos(angle),y,z-math.sin(angle)), Vector3(math.cos(angle), 0, math.sin(angle)), swipe_angle/RADIANS, Vector3(vx, vy, vz)) then
@@ -70,8 +85,17 @@ local function DoAttack(inst, swipe_angle, hardlanding, givetempprotection, isgr
           v:AddTag("tempnontarget")
           v:DoTaskInTime(1, RemoveTag)
           v.entity:AddFollower()
-          v.Follower:FollowSymbol(inst.GUID, "grab_follow", 0, 0, 1)
+          v.Follower:FollowSymbol(inst.GUID, "grab_follow", nil, nil, nil, true, true)
           v.sg:GoToState("incapacitated")
+        elseif inst._enraged and not inst.grabtarget and TUNING.MOUNTAIN_SCREAMER.PREFAB_TO_ANIM[v.prefab] then
+          inst.grabtarget = v
+          v:AddTag("tempnontarget")
+          v.entity:AddFollower()
+          v.Follower:FollowSymbol(inst.GUID, "grab_follow", nil, nil, nil, true, true)
+          v:StopBrain("grab")
+          v.components.combat:SetTarget(nil)
+          v.components.locomotor:Stop()
+          v.AnimState:PlayAnimation(TUNING.MOUNTAIN_SCREAMER.PREFAB_TO_ANIM[v.prefab], true)
         else
           inst.components.combat:DoAttack(v)
           if givetempprotection then
@@ -259,6 +283,23 @@ local function DoScreamDrain(inst)
 				if v.components.sanity ~= nil then
 					v.components.sanity:DoDelta(-sanity_drain)
 				end
+
+        if inst._enraged then
+          if v.components.mightiness then
+            v.components.mightiness:DoDelta(-1, true)
+          end
+          if v.components.singinginspiration then
+            v.components.singinginspiration:DoDelta(-1, true)
+          end
+          -- A bit cruel imo
+          --if v.components.upgrademoduleowner and math.random()>0.1 then 
+          --  v.components.upgrademoduleowner:DoDeltaCharge(-1)
+          --end
+          if v.components.wereness then
+            v.components.wereness:DoDelta(-1)
+          end
+        end
+        
 			else
 				if v.components.hauntable ~= nil then
 					v.components.hauntable:Panic(panic_time)
@@ -381,8 +422,11 @@ local function ChooseAttackCloseCombat(inst, target)
 	if target == nil or not target:IsValid() then
 		return false
 	end
-  
-  if not inst.components.timer:TimerExists("big_special_cd") then
+  if not inst._true_bossfight then
+    local state = weighted_random_choice(TUNING.MOUNTAIN_SCREAMER.WEIGHTS_NONBOSS)
+    inst.sg:GoToState(state, target)
+    return true
+  elseif not inst.components.timer:TimerExists("big_special_cd") then
     local state = weighted_random_choice(TUNING.MOUNTAIN_SCREAMER.WEIGHTS_BIG)
     inst.sg:GoToState(state, target)
     return true
@@ -394,7 +438,6 @@ local function ChooseAttackCloseCombat(inst, target)
     inst.sg:GoToState("attack", target)
     return true
   end
-  
 end
 
 -- More special attacks the less hp the boss has.
@@ -420,6 +463,15 @@ local events =
 	CommonHandlers.OnDeath(),
 
   
+  EventHandler("rooted", function(inst, data)
+		if inst._enraged then
+      if inst.components.combat.target then
+        inst.sg:GoToState("blink_out", inst.components.combat.target)
+        inst:RemoveComponent("rooted")
+      end
+		end
+	end),
+    
   EventHandler("doattack", function(inst, data)
 		if inst._stalking or inst.sg:HasStateTag("busy") or inst.components.health:IsDead() then
 			return
@@ -535,12 +587,14 @@ local states =
 		tags = { "busy", "noattack", "nointerrupt" },
 
 		onenter = function(inst)
+      inst.SoundEmitter:PlaySound("ms_sfx/ms_fx/screamer_jumpscream")
 			inst.components.locomotor:Stop()
 			inst.AnimState:PlayAnimation("appear")
 			inst.components.health:SetInvincible(true)
 		end,
 
 		onupdate = function(inst)
+      
 			if not inst._stalking then
 				return
 			end
@@ -549,13 +603,6 @@ local states =
 				inst:ForceFacePoint(target.Transform:GetWorldPosition())
 			end
 		end,
-
-		timeline =
-		{
-			FrameEvent(1, function(inst)
-				inst.SoundEmitter:PlaySound("ms_sfx/ms_fx/screamer_portal")
-			end),
-		},
 
 		events =
 		{
@@ -963,17 +1010,27 @@ local states =
 			inst.AnimState:PlayAnimation("death")
 			RemovePhysicsColliders(inst)
 			inst.components.lootdropper:DropLoot(inst:GetPosition())
-			inst:AddTag("NOCLICK")
 			inst.persists = false
+      if TheWorld.components.mountainscreamerspawner then
+        TheWorld.components.mountainscreamerspawner:OnScreamerDefeated()
+      end
 		end,
 
 		events =
 		{
 			EventHandler("animover", function(inst)
 				if inst.AnimState:AnimDone() then
+          -- Animation is offcenter, i can not just drop loot. 
+          inst.OnRemove = function(inst)
+            local x,y,z = inst.Transform:GetWorldPosition()
+            local head = SpawnPrefab("screamerhat")
+            head.Transform:SetPosition(x,y,z)
+          end
+          inst:AddComponent("pickable")
+          inst.components.pickable:SetUp("screamerhat")
+          inst.components.pickable.remove_when_picked = true
+      
 					inst.DynamicShadow:Enable(false)
-					-- nofadeout=true 时不会自动消失，播完死亡动画后移除
-					inst:Remove()
 				end
 			end),
 		},
@@ -1475,7 +1532,10 @@ local states =
 		tags = { "busy", "donotdespawnpls"},
 
 		onenter = function(inst, ate)
-			inst.AnimState:PlayAnimation("eat_loop", true)
+      if inst.grabtarget then
+        inst.grabtarget.AnimState:SetSortOrder(2)
+			end
+      inst.AnimState:PlayAnimation("eat_loop", true)
 		end,
 
     timeline =
@@ -1485,6 +1545,7 @@ local states =
           inst.SoundEmitter:PlaySound("ms_sfx/ms_fx/screamer_chew")
           DoHurtSound(inst.grabtarget)
           inst.grabtarget.components.health:DoDelta(-TUNING.MOUNTAIN_SCREAMER.DAMAGE_CHOMP)
+          inst.components.health:DoDelta(TUNING.MOUNTAIN_SCREAMER.EAT_HEAL_SMALL)
         end
       end),
       FrameEvent(53, function(inst)
@@ -1492,19 +1553,27 @@ local states =
           inst.SoundEmitter:PlaySound("ms_sfx/ms_fx/screamer_chew")
           DoHurtSound(inst.grabtarget)
           inst.grabtarget.components.health:DoDelta(-TUNING.MOUNTAIN_SCREAMER.DAMAGE_CHOMP)
+          inst.components.health:DoDelta(TUNING.MOUNTAIN_SCREAMER.EAT_HEAL_SMALL)
         end
       end),
       FrameEvent(102, function(inst)
         if inst.grabtarget:IsValid() and not inst.grabtarget.components.health:IsDead() then
           inst.SoundEmitter:PlaySound("ms_sfx/ms_fx/screamer_chew")
           inst.grabtarget.components.health:DoDelta(-TUNING.MOUNTAIN_SCREAMER.DAMAGE_CHOMP)
+          inst.components.health:DoDelta(TUNING.MOUNTAIN_SCREAMER.EAT_HEAL_SMALL)
           DoHurtSound(inst.grabtarget)      
-          inst.grabtarget.sg:GoToState("knockback", {
-            knocker = inst,
-            radius = TUNING.MOUNTAIN_SCREAMER.ATTACK_RANGE,
-            strengthmult = TUNING.MOUNTAIN_SCREAMER.ATTACK_KNOCKBACK_STRENGTH,
-            forcelanded = false,
+          if inst.grabtarget:HasTag("player") then
+            inst.grabtarget.sg:GoToState("knockback", {
+              knocker = inst,
+              radius = TUNING.MOUNTAIN_SCREAMER.ATTACK_RANGE,
+              strengthmult = TUNING.MOUNTAIN_SCREAMER.ATTACK_KNOCKBACK_STRENGTH,
+              forcelanded = false,
             })
+          else
+            inst.grabtarget.Follower:StopFollowing()
+            inst.grabtarget.components.health:Kill()
+          end
+          inst.grabtarget.AnimState:SetSortOrder(0)
         end
         inst.grabtarget = nil
         inst.sg:GoToState("grab_eat_pst")

@@ -12,6 +12,8 @@ AddPlayerPostInit(function(inst)
         )
     end
 
+    inst.AnimState:AddOverrideBuild("player_mountain_scream")
+    
     inst._isusingmsdoor = net_ushortint(inst.GUID, "inst._isusingmsdoor", "isusingmsdoordirty")
     inst._isusingmsdoor:set(2)
     inst._avalancherumble = net_bool(inst.GUID, "inst._avalancherumble", "onavalancherumbledirty")

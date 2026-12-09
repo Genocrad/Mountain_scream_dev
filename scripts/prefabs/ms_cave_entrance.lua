@@ -1,7 +1,8 @@
 local RegisterShaderMouse = require("ms_shader_mouse").Register
 
 local assets = {
-    Asset("ANIM", "anim/ms_cave_entrance.zip"),
+  Asset("ANIM", "anim/ms_cave_entrance.zip"),
+  Asset("ANIM", "anim/ms_cave_entrance_bone.zip"),
 }
 
 
@@ -39,7 +40,7 @@ end
 
 local function OnLoad(inst, data)
 	if data ~= nil and data.target_x then
-    local exit = SpawnPrefab("ms_cave_exit")
+    local exit = SpawnPrefab("ms_cave_exit"..inst.typ)
     exit.Transform:SetPosition(data.target_x, data.target_y, data.target_z)
     local angle = data.saved_angle
     exit.Transform:SetRotation(angle + 180 < 360 and angle + 180 or angle-180)
@@ -63,7 +64,7 @@ local function OnLoadVert(inst, data)
   end
 end
 
-local function MakeTeleporter(name, common_postinitfn, master_postinitfn)
+local function MakeTeleporter(name, typ, common_postinitfn, master_postinitfn)
 local function fn()
   local inst = CreateEntity()
  
@@ -79,17 +80,14 @@ local function fn()
   inst:AddTag("blocker")
   inst:AddTag("ms_teleporter")
 
-
-  inst.AnimState:SetBank("ms_cave_entrance")
-  inst.AnimState:SetBuild("ms_cave_entrance")
+  inst.typ = typ
+  
+  inst.AnimState:SetBank("ms_cave_entrance"..typ)
+  inst.AnimState:SetBuild("ms_cave_entrance"..typ)
   inst.AnimState:PlayAnimation("idle")  
   
-  --NOTE: Shadows are on WORLD_BACKGROUND sort order 1
-  --      Hole goes above to hide shadows
-  --      Surface goes below to reveal shadows
-
-  inst.MiniMapEntity:SetIcon("ms_cave_door.tex")
-
+  inst.MiniMapEntity:SetIcon("ms_cave_door" .. typ .. ".tex")
+  
   inst.Transform:SetEightFaced()
   MakeObstaclePhysics(inst, 1)
   inst.Physics:SetActive(false)
@@ -128,8 +126,8 @@ end
 return Prefab(name, fn, assets)
 end
 
-return MakeTeleporter("ms_cave_entrance", nil, function(inst) inst:AddComponent("savedrotation")  inst.OnSave = OnSave inst.OnLoad = OnLoad end),
-MakeTeleporter("ms_cave_exit_light", function(inst) 
+return MakeTeleporter("ms_cave_entrance", "", nil, function(inst) inst:AddComponent("savedrotation")  inst.OnSave = OnSave inst.OnLoad = OnLoad end),
+MakeTeleporter("ms_cave_exit_light", "", function(inst) 
     inst.entity:AddLight()     
     inst.Light:SetRadius(3)
     inst.Light:SetFalloff(0.3)
@@ -139,7 +137,7 @@ MakeTeleporter("ms_cave_exit_light", function(inst)
     inst.persists = false
     inst.Transform:SetRotation(270)
   end, function(inst) inst.components.teleporter.offset = 0 inst.components.teleporter.teleport_offset = {x = 0, y = 0, z=2} end),
-MakeTeleporter("ms_cave_entrance_vertical", function(inst)   
+MakeTeleporter("ms_cave_entrance_vertical", "", function(inst)   
        MakeObstaclePhysics(inst, 4)
       inst.AnimState:PlayAnimation("idledown")  
       inst.AnimState:SetOrientation(ANIM_ORIENTATION.OnGround)
@@ -154,4 +152,6 @@ MakeTeleporter("ms_cave_entrance_vertical", function(inst)
       inst.OnSave = OnSave
       inst.OnLoad = OnLoadVert 
     end),
-MakeTeleporter("ms_cave_exit", function(inst) inst.persists = false end, nil)
+MakeTeleporter("ms_cave_exit", "", function(inst) inst.persists = false end, nil),
+MakeTeleporter("ms_cave_entrance_bone", "_bone", nil, function(inst) inst:AddComponent("savedrotation")  inst.OnSave = OnSave inst.OnLoad = OnLoad end),
+MakeTeleporter("ms_cave_exit_bone", "_bone", function(inst) inst.persists = false end, nil)

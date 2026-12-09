@@ -12,7 +12,7 @@ local prefabs = {
 
 local bone_assets =
 {
-    Asset("ANIM", "anim/fossil_spike.zip"),
+    Asset("ANIM", "anim/ms_fossil_spike.zip"),
 }
 
 local bone_prefabs =
@@ -44,8 +44,8 @@ local function bonefn()
     inst.entity:AddPhysics()
     inst.entity:AddNetwork()
 
-    inst.AnimState:SetBank("fossil_spike")
-    inst.AnimState:SetBuild("fossil_spike")
+    inst.AnimState:SetBank("ms_fossil_spike")
+    inst.AnimState:SetBuild("ms_fossil_spike")
     inst.AnimState:PlayAnimation("fossil_pst")
     inst.AnimState:SetFinalOffset(1)
 
@@ -77,11 +77,6 @@ local function bonefn()
     
     inst.Physics:SetCollisionCallback(OnCollideBone)
     inst.persists = false
-    
-    local variation = math.random(7)
-    if variation > 1 then
-        inst.AnimState:OverrideSymbol("bone1", "fossil_spike", "bone"..tostring(variation))
-    end
 
     return inst
 end
@@ -180,6 +175,7 @@ local function OnCollide(inst, other)
     if not other:HasTag("epic") and not other:HasTag("eatenup_stopcolliding") then
       if other:HasTag("groundspike") then
         other:Remove()
+        return
       end
       if other.components.inventoryitem then
         if other.components.inventoryitem.canbepickedup and other.components.inventoryitem.cangoincontainer then

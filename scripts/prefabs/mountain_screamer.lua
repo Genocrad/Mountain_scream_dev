@@ -18,11 +18,10 @@ local brain = require("brains/mountain_screamerbrain")
 
 SetSharedLootTable("mountain_screamer",
 {
-	{ "rocks", 1 },
-	{ "rocks", 1 },
-	{ "rocks", 1 },
-	{ "boneshard", 1 },
-	{ "boneshard", 0.5 },
+	{ "screamer_hair", 1 },
+	{ "screamer_hair", 1 },
+	{ "screamer_hair", 1 },
+	{ "screamer_hair", 1 },
 })
 
 --------------------------------------------------------------------------
@@ -548,6 +547,8 @@ local function StartStalk(inst, player)
 		return
 	end
 
+  inst.AnimState:SetLightOverride(0.01)
+  
 	inst._stalking = true
 	inst._stalk_target = player
 	inst._engaged = false
@@ -573,6 +574,7 @@ end
 
 local function OnSave(inst, data)
 	data.engaged = inst._engaged or nil
+  data._true_bossfight = inst._true_bossfight
 	data.wants_despawn = inst._wants_despawn or nil
 	-- stalk encounters do not persist
 end
@@ -581,6 +583,7 @@ local function OnLoad(inst, data)
 	if data ~= nil then
 		inst._engaged = data.engaged
 		inst._wants_despawn = data.wants_despawn
+    inst._true_bossfight = data._true_bossfight
 	end
 	SyncPursueSleep(inst)
 end
@@ -634,6 +637,27 @@ local function OnCollide(inst, other)
 	if other ~= nil and other:IsValid() and Vector3(inst.Physics:GetVelocity()):LengthSq() >= 1 then
 		inst:DoTaskInTime(2 * FRAMES, OnOtherCollide, other)
 	end
+end
+
+local function OnAttackOther(inst, data)
+  if inst._enraged then
+    local target = data.target
+    if target then
+      inst.components.health:DoDelta(TUNING.MOUNTAIN_SCREAMER.HIT_HEAL)
+      if target.components.mightiness then
+        target.components.mightiness:DoDelta(-10, true)
+      end
+      if target.components.singinginspiration then
+        target.components.singinginspiration:DoDelta(-10, true)
+      end
+      if target.components.upgrademoduleowner and math.random()>0.5 then 
+        target.components.upgrademoduleowner:DoDeltaCharge(-1)
+      end
+      if target.components.wereness then
+        target.components.wereness:DoDelta(-5)
+      end
+    end
+  end
 end
 
 --------------------------------------------------------------------------
@@ -724,15 +748,31 @@ local function fn()
 	inst:ListenForEvent("attacked", OnAttacked)
 	inst:ListenForEvent("newcombattarget", OnNewTarget)
 	inst:ListenForEvent("droppedtarget", OnDroppedTarget)
-
+  inst:ListenForEvent("onhitother", OnAttackOther)
+   
 	inst:WatchWorldState("iscavenight", OnIsCaveNight)
-
+  
 	-- 注视/交战追击：坠落换层粘住 → 落地后瞬移；硬失效才离开
 	inst:DoPeriodicTask(0.5, function(inst)
 		if inst.components.health:IsDead() then
 			return
 		end
-
+    if inst.components.health.currenthealth < TUNING.MOUNTAIN_SCREAMER.HEALTH_LEAVE and (not inst._leaving) and (not inst._true_bossfight) then
+      local hair = SpawnPrefab("screamer_hair")
+      local x,y,z = inst.Transform:GetWorldPosition()
+      hair.Transform:SetPosition(x,5,z)
+      inst.sg:GoToState("leave")
+      inst._leaving = true
+      if TheWorld.components.mountainscreamerspawner then
+        TheWorld.components.mountainscreamerspawner.phase1_defeated = true
+      end
+      return
+    end
+    
+    if inst.components.health.currenthealth < TUNING.MOUNTAIN_SCREAMER.ENRAGED_HEALTH then
+      inst._enraged = true
+    end
+    
 		if inst._stalking or (inst._engaged and GetPursueTarget(inst) ~= nil) then
 			UpdatePursue(inst)
 			if inst._stalking then

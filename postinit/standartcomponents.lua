@@ -84,6 +84,41 @@ function ChangeToCharacterPhysics(inst, mass, rad, ...)
   end
 end
 
+local old_MakeGiantCharacterPhysics = MakeGiantCharacterPhysics
+
+function MakeGiantCharacterPhysics(inst, mass, rad, ...)
+  if TheWorld:HasTag("mountain_scream_dungeons") then
+    local phys = inst.entity:AddPhysics()
+    phys:SetMass(mass)
+    phys:SetFriction(0)
+    phys:SetDamping(5)
+    phys:SetCollisionGroup(COLLISION.GIANTS)
+	
+    if TheWorld.ismastersim then
+      phys:SetCollisionMask(
+        COLLISION.WORLD,
+        COLLISION.OBSTACLES,
+        COLLISION.CHARACTERS,
+        COLLISION.GIANTS,
+        COLLISION.MS_CLOUDS
+      )
+    else
+      phys:SetCollisionMask(
+        COLLISION.WORLD,
+        COLLISION.OBSTACLES,
+        COLLISION.CHARACTERS,
+        COLLISION.GIANTS
+      )
+    end
+    if rad then
+        phys:SetCapsule(rad, 1)
+    end
+    return phys
+  else
+    old_MakeGiantCharacterPhysics(inst, mass, rad, ...)
+  end
+end
+
 local old_MakeGhostPhysics = MakeGhostPhysics
 
 function MakeGhostPhysics(inst, mass, rad, ...)
@@ -189,4 +224,33 @@ function IsInstInMSLevel(inst)
     end
     return false
   end
+end
+
+local function OnRemove(inst)
+  if TheWorld.components.bonefurniturewatcher then 
+    TheWorld.components.bonefurniturewatcher:RemovePoint(inst)
+  end
+end
+-- Tau: TO DO maybe add tuning values to each furniture type?
+function AddSelfToFurnitureWatcher(inst)
+  inst:DoTaskInTime(0, function(inst)
+    if TheWorld.components.bonefurniturewatcher then 
+      TheWorld.components.bonefurniturewatcher:AddPoint(inst, TUNING.DAPPERNESS_MED_LARGE)
+    end
+    if not inst.OnRemove then
+      inst.OnRemove = function(inst) 
+        if TheWorld.components.bonefurniturewatcher then 
+          TheWorld.components.bonefurniturewatcher:RemovePoint(inst)
+        end
+      end
+    else 
+      local old_remove = inst.OnRemove
+      inst.OnRemove = function(inst) 
+        if TheWorld.components.bonefurniturewatcher then 
+          TheWorld.components.bonefurniturewatcher:RemovePoint(inst)
+        end
+        old_remove(inst)
+      end
+    end
+  end)
 end

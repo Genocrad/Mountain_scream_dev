@@ -235,6 +235,15 @@ function DungeonPlayerEnvironment:ApplyClient()
         ambientsound:SetReverbPreset(preset)
         TheWorld.ms_reverb_preset = preset
     end
+    
+    if region == "mountain" then
+      TheWorld:PushEvent("enabledynamicmusic", false)
+      TheWorld:PushEvent("ms_enabledynamicmusic", true)
+    else
+      TheWorld:PushEvent("enabledynamicmusic", true)
+      TheWorld:PushEvent("ms_enabledynamicmusic", false)
+    end
+    
     if self.inst.components.playervision ~= nil then
         self.inst.components.playervision:UpdateCCTable()
     end

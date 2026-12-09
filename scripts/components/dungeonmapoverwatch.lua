@@ -124,8 +124,8 @@ end)
 
 -- Spawn points 
 
-function DungeonMapOverwatch:AddSpawnPointsForCave(level,x,y)
-  table.insert(self.mob_spawn_points[level], {x = x, y = y})
+function DungeonMapOverwatch:AddSpawnPointsForCave(level,x,y, spawnkey)
+  table.insert(self.mob_spawn_points[level], {x = x, y = y, spawnkey = spawnkey})
 end
 
 function DungeonMapOverwatch:AddSpawnPointsForTile(level,tile_x,tile_y)
@@ -143,8 +143,8 @@ function DungeonMapOverwatch:GetOnWallSpawnPoints(level)
   return self.wall_spawn_points[level]
 end
 
-function DungeonMapOverwatch:AddPointForWall(level,x,y,angle)
-  table.insert(self.wall_spawn_points[level], {x =  x, y = 2 + math.random() * 2, z = y, angle = angle})
+function DungeonMapOverwatch:AddPointForWall(level,x,y,angle, spawnkey)
+  table.insert(self.wall_spawn_points[level], {x =  x, y = 2 + math.random() * 2, z = y, angle = angle, spawnkey = spawnkey})
 end
 
 function DungeonMapOverwatch:AddSpawnPointsForWall(level,x,y,dx,dy,isfull)

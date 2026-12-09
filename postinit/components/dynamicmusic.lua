@@ -71,14 +71,19 @@ local function musicsetup(inst)
 
           local old_startbusy = inst.event_listeners["buildsuccess"][TheWorld][1]
           local BUSYTHEMES = UpvalueHacker.GetUpvalue(inst.event_listeners["buildsuccess"][TheWorld][1], "BUSYTHEMES")
+          if not BUSYTHEMES then
+            BUSYTHEMES = {}
+          end
           BUSYTHEMES.MOUNTAINS = GetTableSize(BUSYTHEMES)
           local function StartBusy(player, ...)
             local _isenabled = UpvalueHacker.GetUpvalue(player.event_listeners["buildsuccess"][TheWorld][1], "_isenabled")
+            print("im enabled?", _isenabled)
             if IsInstInMSOverWorld(player) and _isenabled then
               local _busytask = UpvalueHacker.GetUpvalue(player.event_listeners["buildsuccess"][TheWorld][1], "_busytask")
               local _busytheme = UpvalueHacker.GetUpvalue(player.event_listeners["buildsuccess"][TheWorld][1], "_busytheme")
               local _extendtime = UpvalueHacker.GetUpvalue(player.event_listeners["buildsuccess"][TheWorld][1], "_extendtime")
               local _dangertask = UpvalueHacker.GetUpvalue(player.event_listeners["buildsuccess"][TheWorld][1], "_dangertask")
+              print("im enabled?", _busytask, _busytheme, _extendtime, _dangertask)
               if not (TheWorld.state.iscaveday or TheWorld.state.iscavedusk) then
                 return
               elseif _busytask ~= nil then

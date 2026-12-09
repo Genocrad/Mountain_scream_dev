@@ -7,6 +7,7 @@ local DungeonWallSpawner = Class(function(self, inst)
     self.exits = {}
     self.entrances = {}
     self._terraformers = {}
+    self.rooms_created = {}
   end)
 
 function DungeonWallSpawner:QueueTerraformer(inst, prepare, terraform)
@@ -618,7 +619,7 @@ local layour_door_coords = {
 }
 
 --Luigi: about 30 points should be enough. Also, this does not work for non-convex shapes, if that ever comes up.
-local function addmobpointsforcaves(level,x,y,r,l,d,u,floor_type)
+local function addmobpointsforcaves(level,x,y,floor_type, spawnkey)
   for i=1, 30 do
     local point = {math.random() * 24 - 12, -math.random() * 20}
     local valid = true
@@ -628,12 +629,8 @@ local function addmobpointsforcaves(level,x,y,r,l,d,u,floor_type)
         valid = false
       end
     end
-    if r and math2d.DistSq(point[1], point[2], layour_door_coords[floor_type]["right"][1], layour_door_coords[floor_type]["right"][2]) < 16 then valid = false end
-    if l and math2d.DistSq(point[1], point[2], layour_door_coords[floor_type]["left"][1], layour_door_coords[floor_type]["left"][2]) < 16 then valid = false end
-    if d and math2d.DistSq(point[1], point[2], layour_door_coords[floor_type]["down"][1], layour_door_coords[floor_type]["down"][2]) < 16 then valid = false end
-    if u and math2d.DistSq(point[1], point[2], layour_door_coords[floor_type]["up"][1], layour_door_coords[floor_type]["up"][2]) < 16 then valid = false end
     if valid then
-      TheWorld.net.components.dungeonmapoverwatch:AddSpawnPointsForCave(level, x+point[1], y+point[2])
+      TheWorld.net.components.dungeonmapoverwatch:AddSpawnPointsForCave(level, x+point[1], y+point[2], spawnkey)
     else
       i = i -1
     end
@@ -641,7 +638,6 @@ local function addmobpointsforcaves(level,x,y,r,l,d,u,floor_type)
   for i = 1, 10 do
     local wall = math.random(1,#type_to_points[floor_type]-2)
     if type_to_points[floor_type][wall][1] - type_to_points[floor_type][wall+1][1] ~= 0 then
-      print("x", floor_type, wall, x, y, type_to_points[floor_type][wall][1], type_to_points[floor_type][wall+1][1],  type_to_points[floor_type][wall][2], type_to_points[floor_type][wall+1][2])
       local min_x, max_x = math.min(type_to_points[floor_type][wall][1], type_to_points[floor_type][wall+1][1]), math.max(type_to_points[floor_type][wall][1], type_to_points[floor_type][wall+1][1])
       local min_y, max_y = math.min(type_to_points[floor_type][wall][2], type_to_points[floor_type][wall+1][2]), math.max(type_to_points[floor_type][wall][2], type_to_points[floor_type][wall+1][2])
       local point_x = math.random(min_x, max_x)
@@ -655,7 +651,7 @@ local function addmobpointsforcaves(level,x,y,r,l,d,u,floor_type)
       else
         angle = 45
       end
-       TheWorld.net.components.dungeonmapoverwatch:AddPointForWall(level, x + point_x, y + math.max(point_y-1, -20), angle)
+       TheWorld.net.components.dungeonmapoverwatch:AddPointForWall(level, x + point_x, y + math.max(point_y-1, -20), angle, spawnkey)
     else -- Now handle the case where wall is o. the z axis
       local min_x, max_x = math.min(type_to_points[floor_type][wall][1], type_to_points[floor_type][wall+1][1]), math.max(type_to_points[floor_type][wall][1], type_to_points[floor_type][wall+1][1])
       local min_y, max_y = math.min(type_to_points[floor_type][wall][2], type_to_points[floor_type][wall+1][2]), math.max(type_to_points[floor_type][wall][2], type_to_points[floor_type][wall+1][2])
@@ -665,47 +661,15 @@ local function addmobpointsforcaves(level,x,y,r,l,d,u,floor_type)
       if min_x > 0 then
         angle = 180
       end
-      print("y", min_x, angle)
-      TheWorld.net.components.dungeonmapoverwatch:AddPointForWall(level, x + min_x, y + math.max(point_y-1, -20), angle)
+      TheWorld.net.components.dungeonmapoverwatch:AddPointForWall(level, x + min_x, y + math.max(point_y-1, -20), angle, spawnkey)
     end
-      -- XK, i have no idea why this would not work at all, so sadly i have to do a sipler dumber idea.
-      --[[ if point_y > 1000 or point_y ~= point_y then
-        point_y = 0.1
-      end
-      local angle = math.deg(math.atan2(point_x,(-22 - point_y)))
-      if point_y == 0 then point_y = min_y end
-      if point_x == 0 then point_x = min_x end
-      local angle = math.deg(math.acos(point_x/math.sqrt(point_x * point_x + (-42 - point_y) * (-42 - point_y))))
-      if angle<0 then angle = 360 - angle end
-      if angle>360 then angle = angle - 360 end
-      print(point_x, point_y, angle)
-      TheWorld.net.components.dungeonmapoverwatch:AddPointForWall(level, x + point_x, y + point_y, angle)
-    else
-      print("y", floor_type, wall, x, y, type_to_points[floor_type][wall][1], type_to_points[floor_type][wall+1][1],  type_to_points[floor_type][wall][2], type_to_points[floor_type][wall+1][2])
-      local min_x, max_x = math.min(type_to_points[floor_type][wall][1], type_to_points[floor_type][wall+1][1]), math.max(type_to_points[floor_type][wall][1], type_to_points[floor_type][wall+1][1])
-      local min_y, max_y = math.min(type_to_points[floor_type][wall][2], type_to_points[floor_type][wall+1][2]), math.max(type_to_points[floor_type][wall][2], type_to_points[floor_type][wall+1][2])
-      local point_y = math.random(min_y, max_y)
-      local point_x = (point_y * (max_x - min_x))/(max_y - min_y)
-      
-      if point_x > 1000 or point_x ~= point_x then
-        point_x = 0.1
-      end
-      
-      
-      if point_y == 0 then point_y = min_y end
-      if point_x == 0 then point_x = min_x end
-      print(math.sqrt(point_x * point_x + (-22 - point_y) * (-22 - point_y))/point_x, math.sqrt(point_x * point_x + (-12 - point_y) * (-12 - point_y)),point_x, (math.abs(point_x)/point_x))
-      local angle = math.deg(math.acos((point_y*point_y)/point_x * point_x + (-12 - point_y) * (-12 - point_y))) * (math.abs(point_x)/point_x)
-      if angle<0 then angle = 360 - angle end
-      if angle>360 then angle = angle - 360 end
-      
-      print(point_x, point_y, angle)
-      TheWorld.net.components.dungeonmapoverwatch:AddPointForWall(level, x + point_x, y + point_y, angle)
-      ]]
   end
 end
 
 local function checkcoordsexits(x,y, cords)
+  if math.abs(x-cords[1][1]) > 180 or math.abs(y-cords[1][2]) > 240 then
+    return true
+  end
   for k, v in pairs(cords) do
     if v[1] == x and v[2] == y then
       return true
@@ -715,12 +679,12 @@ local function checkcoordsexits(x,y, cords)
 
 end
 
-local function spawndoors(x,y, x1, y1, angle)
-  local door = SpawnPrefab("ms_cave_entrance")
+local function spawndoors(x,y, x1, y1, angle, typ)
+  local door = SpawnPrefab("ms_cave_entrance"..typ)
   door.Transform:SetPosition(x,0,y)
   door.Transform:SetRotation(angle)
   door.components.teleporter.teleport_offset = {x = math.cos(angle)*2, y = 0, z=math.sin(angle)*-2}
-  local door1 = SpawnPrefab("ms_cave_exit")
+  local door1 = SpawnPrefab("ms_cave_exit"..typ)
   local angle2 = angle + 180 < 360 and angle + 180 or angle-180
   door1.Transform:SetPosition(x1,0,y1)
   door1.Transform:SetRotation(angle2)
@@ -729,20 +693,46 @@ local function spawndoors(x,y, x1, y1, angle)
   door1:SetExitTarget(door)
 end
 
-function DungeonWallSpawner:SpawnCaveLayout(start_x, start_y, amount, level, loottable)
-  local ready = false
-  local remaining_amount = amount
-  local cords = {{start_x, start_y}}
+function DungeonWallSpawner:SpawnSpecificRoom(x,y,level,key)
+    local customroom = TUNING.NONRND_ROOMS[key]
+    local doortype = ""
+    local spawnkey = "level_"..level
+    local roomtypes = {"round", "tri", "rect"}
+    if customroom then
+      if self.rooms_created[customroom] then
+        self.rooms_created[customroom] = self.rooms_created[customroom] + 1
+      else
+        self.rooms_created[customroom] = 1
+      end
+      spawnkey = customroom.spawnkey ~= nil and customroom.spawnkey or "level_"..level
+      doortype = customroom.doors ~= nil and customroom.doors or ""
+      roomtypes = customroom.form ~= nil and customroom.form or {"round", "tri", "rect"}
+      if customroom.prefabs then
+        for k, v in pairs(customroom.prefabs) do
+          local prefab = SpawnPrefab(v[1])
+          prefab.Transform:SetPosition(x + v[2], v[3], y+v[4])
+          prefab.Transform:SetRotation(v[5] or 0)
+          if v[6] then
+            v[6](prefab)
+          end
+        end
+      end
+      tags = customroom.tags or {}
+      if customroom.fn then
+        customroom.fn(x,y)
+      end
+    end
+    
+    
+    local layout = roomtypes[math.random(#roomtypes)]
+    local floor = SpawnPrefab("cave_floor_7x5_" .. layout) 
+    local marker = SpawnPrefab("giant_plug_marker")
 
-  self.cave_doors[level] = SpawnPrefab("ms_cave_exit_light")
-  self.cave_doors[level].Transform:SetPosition(start_x + layour_door_coords["rect"]["down"][1], 0, start_y + layour_door_coords["rect"]["down"][2])
-  self.cave_doors[level].Transform:SetRotation(270)
-  self.cave_doors[level].components.teleporter.teleport_offset = {x = 0, y = 0, z=2}
+    marker.Transform:SetPosition(x, 0, y)
+    floor.Transform:SetPosition(x, 0, y)
 
-  for k,v in pairs(cords) do
-
-    local center_x, center_y = TheWorld.Map:GetTileXYAtPoint(v[1], 0, v[2])
-
+    local center_x, center_y = TheWorld.Map:GetTileXYAtPoint(x, 0, y)
+    
     for i = -3, 3 do 
       for j = -5, 0 do
         if TheWorld.Map:GetTile(center_x + i, center_y + j) == 1 then
@@ -757,41 +747,162 @@ function DungeonWallSpawner:SpawnCaveLayout(start_x, start_y, amount, level, loo
         end
       end
     end 
-    remaining_amount = remaining_amount - 1
-    local layout = math.random()> 0.66 and "round" or (math.random()>0.5 and  "rect" or "tri")
+
+    addmobpointsforcaves(level, x, y, layout, spawnkey)
+    -- If the rooms did not spawn already, force them somewhere.
+end
+  
+function DungeonWallSpawner:SpawnCaveRoom(x, y, depth, level, tags)
+    -- select the room
+    self.amount = self.amount - 1
+    local options = {}
+    
+    for k, v in pairs(TUNING.NONRND_ROOMS) do
+      if v.checkfn(depth, level, tags) then
+        if (self.rooms_created[v] and self.rooms_created[v] < v.max_count) or not self.rooms_created[v] then  
+          table.insert(options, v)
+        end
+      end
+    end
+    local customroom 
+    if options[1] ~= nil then
+      customroom = options[math.random(#options)]
+    end
+    local doortype = ""
+    local spawnkey = "level_"..level
+    local roomtypes = {"round", "tri", "rect"}
+    if customroom then
+      if self.rooms_created[customroom] then
+        self.rooms_created[customroom] = self.rooms_created[customroom] + 1
+      else
+        self.rooms_created[customroom] = 1
+      end
+      spawnkey = customroom.spawnkey ~= nil and customroom.spawnkey or "level_"..level
+      doortype = customroom.doors ~= nil and customroom.doors or ""
+      roomtypes = customroom.form ~= nil and customroom.form or {"round", "tri", "rect"}
+      if customroom.prefabs then
+        for k, v in pairs(customroom.prefabs) do
+          local prefab = SpawnPrefab(v[1])
+          prefab.Transform:SetPosition(x + v[2], v[3], y+v[4])
+          prefab.Transform:SetRotation(v[5] or 0)
+          if v[6] then
+            v[6](prefab)
+          end
+        end
+      end
+      tags = customroom.tags or {}
+      if customroom.fn then
+        customroom.fn(x,y)
+      end
+    end
+    
+    
+    local layout = roomtypes[math.random(#roomtypes)]
     local floor = SpawnPrefab("cave_floor_7x5_" .. layout) 
     local marker = SpawnPrefab("giant_plug_marker")
 
-    marker.Transform:SetPosition(v[1], 0, v[2])
-    floor.Transform:SetPosition(v[1], 0, v[2])
+    marker.Transform:SetPosition(x, 0, y)
+    floor.Transform:SetPosition(x, 0, y)
 
+    local center_x, center_y = TheWorld.Map:GetTileXYAtPoint(x, 0, y)
+    
+    for i = -3, 3 do 
+      for j = -5, 0 do
+        if TheWorld.Map:GetTile(center_x + i, center_y + j) == 1 then
+          TheWorld.Map:SetTile(center_x + i, center_y + j, WORLD_TILES.MS_CAVE_FLOOR)  
+        end
+      end
+    end 
+    for i = -8, 8 do 
+      for j = -8, 8 do
+        if TheWorld.Map:GetTile(center_x + i, center_y + j) == 1 then
+          TheWorld.Map:SetTile(center_x + i, center_y + j, WORLD_TILES.VOID_TECHNICAL)  
+        end
+      end
+    end 
+    
     local right, left, up = nil, nil, nil
-    if remaining_amount > 1 and math.random()>0.5 and checkcoordsexits(v[1]+60, v[2], cords) == false then
-      right = true
-      remaining_amount = remaining_amount - 1
-      table.insert(cords, {v[1]+60, v[2]})
-      spawndoors(v[1]+layour_door_coords[layout]["right"][1], v[2]+layour_door_coords[layout]["right"][2], v[1] + 60 + layour_door_coords[layout]["left"][1], v[2]+layour_door_coords[layout]["left"][2], 180)
+    local function rigth_spawn()
+      if self.amount > 1 and math.random()>0.1 and checkcoordsexits(x+60, y, self.cords) == false then
+        print(level, depth)
+        right = true
+        table.insert(self.cords, {x+60, y})
+        spawndoors(x+layour_door_coords[layout]["right"][1], y+layour_door_coords[layout]["right"][2], x + 60 + layour_door_coords[layout]["left"][1], y +layour_door_coords[layout]["left"][2], 180,doortype)
+        self:SpawnCaveRoom(x+60, y, depth+1, level, tags)
+      end
     end
-    if remaining_amount > 1 and math.random()>0.5 and checkcoordsexits(v[1], v[2]+60, cords) == false and layout ~= "tri" then
-      up = true
-      remaining_amount = remaining_amount - 1
-      table.insert(cords, {v[1], v[2]+60})
-      spawndoors(v[1]+layour_door_coords[layout]["up"][1], v[2]+layour_door_coords[layout]["up"][2], v[1] + layour_door_coords[layout]["down"][1], v[2] + 60 + layour_door_coords[layout]["down"][2], 90)
+    local function left_spawn()
+      if self.amount > 1 and math.random()>0.1 and checkcoordsexits(x, y+60, self.cords) == false and layout ~= "tri" then
+        print(level, depth)
+        up = true
+        table.insert(self.cords, {x, y+60})
+        spawndoors(x+layour_door_coords[layout]["up"][1], y+layour_door_coords[layout]["up"][2], x + layour_door_coords[layout]["down"][1], y + 60 + layour_door_coords[layout]["down"][2], 90,doortype)
+        self:SpawnCaveRoom(x, y+60, depth+1, level, tags)
+      end
     end
-    if remaining_amount > 1 and checkcoordsexits(v[1]-60, v[2], cords) == false and (math.random()>0.5 or (not up and not right)) then
-      left = true
-      remaining_amount = remaining_amount - 1
-      table.insert(cords, {v[1]-60, v[2]})
-      spawndoors(v[1]+layour_door_coords[layout]["left"][1], v[2]+layour_door_coords[layout]["left"][2], v[1] - 60 + layour_door_coords[layout]["right"][1], v[2]+layour_door_coords[layout]["right"][2], 0)
+    local function up_spawn()
+      if self.amount > 1 and checkcoordsexits(x-60, y, self.cords) == false and (math.random()>0.1 or (not up and not right)) then
+        print(level, depth)
+        left = true
+        table.insert(self.cords, {x-60, y})
+        spawndoors(x+layour_door_coords[layout]["left"][1], y+layour_door_coords[layout]["left"][2], x - 60 + layour_door_coords[layout]["right"][1], y +layour_door_coords[layout]["right"][2], 0,doortype)
+        self:SpawnCaveRoom(x-60, y, depth+1, level, tags)
+      end
     end
+    
 
-    addmobpointsforcaves(level, v[1], v[2],
-      TheSim:FindEntities(v[1] + layour_door_coords[layout]["right"][1], 0, v[2] + layour_door_coords[layout]["right"][2], 2, {"ms_teleporter"}) ~= nil,
-      TheSim:FindEntities(v[1] + layour_door_coords[layout]["left"][1], 0, v[2] + layour_door_coords[layout]["left"][2], 2, {"ms_teleporter"}) ~= nil,
-      TheSim:FindEntities(v[1] + layour_door_coords[layout]["down"][1], 0, v[2] + layour_door_coords[layout]["down"][2], 2, {"ms_teleporter"}) ~= nil,
-      TheSim:FindEntities(v[1] + layour_door_coords[layout]["up"][1], 0, v[2] + layour_door_coords[layout]["up"][2], 2, {"ms_teleporter"}) ~= nil,
-      layout)
-  end
+    if (1*math.sqrt(math.sqrt(self.amount))/ math.max(1, -1 + depth)) > math.random() then
+      if math.random() < 0.33 then
+        rigth_spawn() left_spawn() up_spawn()
+      elseif math.random() < 0.5 then
+        left_spawn() up_spawn() rigth_spawn()
+      else
+        up_spawn() rigth_spawn() left_spawn()
+      end
+    end
+    -- Tau: Checks for doors is a bit redundant, we check for nearby entities anyway in spawn prozess
+    addmobpointsforcaves(level, x, y, layout, spawnkey)
+    -- If the rooms did not spawn already, force them somewhere.
+    if self.amount < 1 and level == 12 then
+      for k, v in pairs(TUNING.NONRND_ROOMS) do
+        if self.rooms_created[customroom] and (v.min_count > self.rooms_created[customroom]) then
+          if checkcoordsexits(x+60, y, self.cords) == false then
+            table.insert(self.cords, {x+60, y})
+            spawndoors(x+layour_door_coords[layout]["right"][1], y+layour_door_coords[layout]["right"][2], x + 60 + layour_door_coords[layout]["left"][1], y +layour_door_coords[layout]["left"][2], 180,doortype)
+            self:SpawnSpecificRoom(x+60, y, level, v)
+          end    
+          if checkcoordsexits(x, y+60, self.cords) == false and layout ~= "tri" then
+            table.insert(self.cords, {x, y+60})
+            spawndoors(x+layour_door_coords[layout]["up"][1], y+layour_door_coords[layout]["up"][2], x + layour_door_coords[layout]["down"][1], y + 60 + layour_door_coords[layout]["down"][2], 90,doortype)
+            self:SpawnCaveRoom(x, y+60, level, v)
+          end
+   
+   
+          if checkcoordsexits(x-60, y, self.cords) == false then
+            table.insert(self.cords, {x-60, y})
+            spawndoors(x+layour_door_coords[layout]["left"][1], y+layour_door_coords[layout]["left"][2], x - 60 + layour_door_coords[layout]["right"][1], y +layour_door_coords[layout]["right"][2], 0,doortype)
+            self:SpawnCaveRoom(x-60, y, level, v)
+          end
+   
+        end
+      end
+    end
+end
+
+
+function DungeonWallSpawner:SpawnCaveLayout(start_x, start_y, amount, level, cave_level)
+  local ready = false
+  local remaining_amount = amount
+  self.cords = {{start_x, start_y}}
+  
+  self.amount = amount
+  
+  self.cave_doors[level] = SpawnPrefab("ms_cave_exit_light")
+  self.cave_doors[level].Transform:SetPosition(start_x + layour_door_coords["rect"]["down"][1], 0, start_y + layour_door_coords["rect"]["down"][2])
+  self.cave_doors[level].Transform:SetRotation(270)
+  self.cave_doors[level].components.teleporter.teleport_offset = {x = 0, y = 0, z=2}
+
+  self:SpawnCaveRoom(start_x, start_y, 1, cave_level, {})
 end
 
 function DungeonWallSpawner:SanityCheck(entrance, exit)

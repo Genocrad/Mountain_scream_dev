@@ -13,6 +13,7 @@ assert(TheWorld.ismastersim, "MountainScreamerSpawner should not exist on client
 --------------------------------------------------------------------------
 
 self.inst = inst
+self.bonesfound = {}
 
 local _activeplayers = {}
 local _screamer = nil
@@ -33,14 +34,32 @@ end
 
 local function GetOverworldPlayers()
 	local list = {}
+  local boneholders = {}
 	for i, v in ipairs(_activeplayers) do
 		if IsValidStalkTarget(v) then
+			table.insert(list, v)
+		end
+    if v.components.inventory:HasItemWithTag("weird_bone", 1) then
+      c_announce("found you")
+      table.insert(boneholders, v)
+    end
+	end
+  if #boneholders>0 then
+    return boneholders
+  end
+	return list
+end
+
+local function GetSummonPlayers(totem)
+	local list = {}
+
+	for i, v in ipairs(_activeplayers) do
+		if IsValidStalkTarget(v) and math.sqrt(totem:GetDistanceSqToInst(v)) < TUNING.SCREAMER_TOTEM.DISTANCE then
 			table.insert(list, v)
 		end
 	end
 	return list
 end
-
 local function ClearScreamer()
 	_screamer = nil
 end
@@ -96,14 +115,24 @@ local function TrySpawnStalk()
 		return
 	end
 	_rolled_this_night = true
-
+  
+  if not self.screamer_awoken or self.donotspawn then
+    return
+  end
+  
 	if HasLivingScreamer() then
 		return
 	end
 
-	if math.random() > TUNING.MOUNTAIN_SCREAMER.STALK_SPAWN_CHANCE then
-		return
-	end
+  if self.phase1_defeated then -- If we defeated one time and got the hair, then do not spawn as often.
+    if math.random() < (TUNING.MOUNTAIN_SCREAMER.STALK_SPAWN_CHANCE) then
+      return
+    end
+  else
+    if math.random() < (TUNING.MOUNTAIN_SCREAMER.STALK_SPAWN_CHANCE - (#self.bonesfound * 0.3)) then
+      return
+    end
+  end
 
 	local candidates = GetOverworldPlayers()
 	if #candidates == 0 then
@@ -174,6 +203,16 @@ local function OnPlayerLeft(src, player)
 	end
 end
 
+local function OnTimerDone(inst, data)
+  if data.name == "screamer_respawn" then
+    if inst.components.bonestructurerespawner then
+      inst.components.bonestructurerespawner:Respawn()
+    end
+    self.donotspawn = nil
+    self.phase1_defeated = nil
+  end
+end
+
 --------------------------------------------------------------------------
 --[[ Initialization ]]
 --------------------------------------------------------------------------
@@ -185,14 +224,29 @@ end
 inst:WatchWorldState("iscavenight", OnIsCaveNight)
 inst:ListenForEvent("ms_playerjoined", OnPlayerJoined, TheWorld)
 inst:ListenForEvent("ms_playerleft", OnPlayerLeft, TheWorld)
-
+inst:ListenForEvent("timerdone", OnTimerDone, TheWorld)
+    
 if _worldstate.iscavenight then
 	inst:DoTaskInTime(GetStalkSpawnDelay(), TrySpawnStalk)
 end
 
+
+-- Tau: Why would we even make all other ones local? Am i missing somthing?
 --------------------------------------------------------------------------
 --[[ Public ]]
 --------------------------------------------------------------------------
+
+function self:OnLoad(data)
+  if data ~= nil then
+    self.screamer_awoken = data.screamer_awoken
+  end
+end
+
+function self:OnSave()
+    local data = {}
+    data.screamer_awoken = self.screamer_awoken
+    return data
+end
 
 function self:GetScreamer()
 	return _screamer
@@ -205,6 +259,39 @@ function self:GetDebugString()
 		tostring(_screamer ~= nil and _screamer:IsValid()),
 		#GetOverworldPlayers()
 	)
+end
+
+function self:SpawnBossEncounter(totem)
+  
+	local candidates = GetSummonPlayers(totem)
+	if #candidates == 0 then
+		return
+	end
+
+	local player = candidates[math.random(#candidates)]
+	local sx, sz = GetSpawnOffset(player)
+  self.inst:DoTaskInTime(TUNING.SCREAMER_TOTEM.DELAY_SUMMON + TUNING.SCREAMER_TOTEM.DELAY_VARIANCE * math.random(), 
+    function()
+      local screamer = SpawnPrefab("mountain_screamer")
+      if screamer == nil then
+        return
+      end
+      screamer._true_bossfight = true
+      screamer.Transform:SetPosition(sx, 0, sz)
+      _screamer = screamer  
+      inst:ListenForEvent("onremove", OnScreamerRemoved, screamer)
+      if screamer.StartStalk ~= nil then
+        screamer:StartStalk(player)
+      end
+  end)
+end
+
+function self:OnScreamerDefeated()
+  self.screamer_awoken = false
+  self.donotspawn = true
+  if self.inst.components.timer then
+    self.inst.components.timer:StartTimer("screamer_respawn", TUNING.MOUNTAIN_SCREAMER.RESPAWN_TIME)
+  end
 end
 
 -- debug: force stalk near a player

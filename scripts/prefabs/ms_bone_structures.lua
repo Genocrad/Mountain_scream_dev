@@ -121,6 +121,9 @@ local function OnWorkFinish(inst)
 	if inst.components.workable ~= nil then
 		inst.components.workable:SetWorkable(false)
 	end
+  if inst.components.lootdropper then
+    inst.components.lootdropper:DropLoot()
+  end
 	SetThrowMineTarget(inst, false)
 	SetPickableEnabled(inst, false)
 	SetLightEnabled(inst, false)
@@ -210,6 +213,21 @@ local function MakeBoneStructure(def)
 		LOOT,
 		def.hit_fx,
 	}
+    
+  SetSharedLootTable(def.name,
+  {
+    {'boneshard',              1.00},
+    {'boneshard',              1.00},
+    {'boneshard',              1.00},
+    {'boneshard',              1.00},
+    {'boneshard',              0.50},
+    {'boneshard',              0.50},
+    {'boneshard',              0.50},
+    {'boneshard',              0.25},
+    {'boneshard',              0.25},
+    {'boneshard',              0.25},
+    {'boneshard',              0.25},
+  })
 
 	local function fn()
 		local inst = CreateEntity()
@@ -218,7 +236,8 @@ local function MakeBoneStructure(def)
 		inst.entity:AddAnimState()
 		inst.entity:AddSoundEmitter()
 		inst.entity:AddNetwork()
-
+    inst.entity:AddMiniMapEntity()
+    
 		if def.obstacle_radius ~= nil then
 			MakeObstaclePhysics(inst, def.obstacle_radius)
 		end
@@ -231,10 +250,12 @@ local function MakeBoneStructure(def)
 			inst.Light:SetColour(1, 0.65, 0.35)
 			inst.Light:Enable(true)
 		end
-
+    
+    inst.MiniMapEntity:SetIcon(def.minimap and (def.minimap .. ".tex") or (def.name.. ".tex"))
+    
 		inst.AnimState:SetBank(def.bank)
 		inst.AnimState:SetBuild(def.build)
-		inst.AnimState:PlayAnimation("idle", true)
+		inst.AnimState:PlayAnimation(def.customanim and def.customanim or "idle", true)
 
 		inst:AddTag("structure")
 
@@ -258,16 +279,19 @@ local function MakeBoneStructure(def)
 
 		inst:AddComponent("inspectable")
 		inst:AddComponent("lootdropper")
+    inst.components.lootdropper:SetChanceLootTable(def.name)
 		inst:AddComponent("timer")
 		inst:ListenForEvent("timerdone", OnTimerDone)
-
-		inst:AddComponent("pickable")
-		inst.components.pickable.picksound = "dontstarve/wilson/pickup_reeds"
-		inst.components.pickable:SetUp(LOOT, nil, 1)
-		inst.components.pickable.remove_when_picked = false
-		inst.components.pickable.canbepicked = false
-		inst.components.pickable.onpickedfn = OnPicked
-
+    
+    if def.no_pick == nil then
+      inst:AddComponent("pickable")
+      inst.components.pickable.picksound = "dontstarve/wilson/pickup_reeds"
+      inst.components.pickable:SetUp(def.loot, nil, 1)
+      inst.components.pickable.remove_when_picked = false
+      inst.components.pickable.canbepicked = false
+      inst.components.pickable.onpickedfn = OnPicked
+    end
+  
 		inst:AddComponent("workable")
 		inst.components.workable:SetWorkAction(def.work_action)
 		inst.components.workable:SetWorkLeft(inst._work_left)
@@ -280,6 +304,13 @@ local function MakeBoneStructure(def)
 
 		MakeHauntableWork(inst)
 
+    AddSelfToFurnitureWatcher(inst)
+    
+    inst:ListenForEvent("bonerespawn", function()
+			-- The fact that the context is saved is such bullshit imo
+      Restore(inst)
+		end, TheWorld)
+  
 		inst.OnSave = OnSave
 		inst.OnLoad = OnLoad
 		inst.OnLoadPostPass = OnLoadPostPass
@@ -300,6 +331,18 @@ return MakeBoneStructure({
 		work_sound = "dontstarve/wilson/dig",
 		hit_fx = "ms_bone_pile_hit_fx",
 		obstacle_radius = 1.2,
+    loot = "ms_weird_bone_3"
+	}),
+  MakeBoneStructure({
+		name = "ms_bone_pile_normal",
+		bank = "ms_bone_pile_normal",
+		build = "ms_bone_pile_normal",
+		work_action = ACTIONS.DIG,
+    no_pick = true,
+		work_sound = "dontstarve/wilson/dig",
+		hit_fx = "ms_bone_pile_hit_fx",
+		obstacle_radius = 1.2,
+    minimap = "ms_bone_pile",
 	}),
 	MakeBoneStructure({
 		name = "ms_bone_throne",
@@ -309,6 +352,7 @@ return MakeBoneStructure({
 		work_sound = "dontstarve/common/destroy_stone",
 		hit_fx = "ms_bone_throne_hit_fx",
 		obstacle_radius = 1,
+    loot = "ms_weird_bone_1"
 	}),
 	MakeBoneStructure({
 		name = "ms_bone_chandelier",
@@ -320,4 +364,5 @@ return MakeBoneStructure({
 		work_left = TUNING.MS_BONE_STRUCTURES.CHANDELIER_WORK_LEFT,
 		throw_only = true,
 		has_light = true,
+    loot = "ms_weird_bone_2"
 	})

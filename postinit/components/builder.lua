@@ -1,6 +1,6 @@
 local Builder = require("components/builder")
 local old_CheckIngredientsForMimic =  Builder.CheckIngredientsForMimic
-
+local old_EvaluateTechTrees = Builder.EvaluateTechTrees
 
 local ENV = env
 GLOBAL.setfenv(1, GLOBAL)
@@ -20,4 +20,12 @@ function Builder:CheckIngredientsForMimic(ingredients, ...)
     end
 
     return old_CheckIngredientsForMimic(self, ingredients, ...)
+end
+
+function Builder:EvaluateTechTrees()
+  if self.inst:HasTag("bonemolder") then
+    self.current_prototyper = self.inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD)
+  else
+    old_EvaluateTechTrees(self)
+  end
 end

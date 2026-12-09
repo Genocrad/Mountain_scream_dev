@@ -76,6 +76,13 @@ local fx =
 		anim = "snow_fall",
 		sound = "qol1/daywalker_scrappy/pile_destroy",
 	},
+  {
+		name = "ms_blood_heal_fx",
+		bank = "ms_blood_heal_fx",
+		build = "ms_blood_heal_fx",
+		anim = "idle",
+		sound = "ms_sfx/ms_fx/bubble",
+	},
 }
 
 FinalOffset1 = nil

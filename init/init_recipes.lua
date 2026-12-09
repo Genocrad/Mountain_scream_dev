@@ -1,5 +1,21 @@
 local BUILDER_TAG = "mountain_science"
 local CUBE_PREFAB = "mountain_transformation_cube"
+local techtree = require("techtree")
+
+-- Adding Tech for bone structures ig
+
+AddRecipeFilter({
+	name = "BONE_MOLDING",
+	atlas = "images/inventoryimages/ms_crafticons.xml",
+	image = "ms_bone_crafticon.tex",
+	custom_pos = true,
+})
+
+
+RECIPETABS.BONE_MOLDING = { str = "BONE_MOLDING",				sort = 100, icon = "ms_crafticon.tex",	crafting_station = true }
+PROTOTYPER_DEFS.screamerhat = {icon_atlas = "images/inventoryimages/ms_crafticons.xml", icon_image = "ms_bone_crafticon.tex",		is_crafting_station = true,		action_str = "FORGE",		filter_text = STRINGS.UI.CRAFTING_STATION_FILTERS.LUNARFORGING}
+
+    
 
 -- 耐久消耗（占最大耐久比例）；33%/66% 按 1/3、2/3 计
 local CUBE_RECIPES =
@@ -102,6 +118,8 @@ AddRecipeFilter({
 	image = "ms_crafticon.tex",
 	custom_pos = true,
 })
+
+
 
 local CUBE_ATLAS = "images/inventoryimages/mountain_items.xml"
 
@@ -621,6 +639,8 @@ AddRecipe2("mountain_copper_axe", { Ingredient("twigs", 2), Ingredient("ms_coppe
 AddRecipe2("mountain_aluminum_axe", { Ingredient("twigs", 2), Ingredient("ms_alu_detail", 1) }, TECH.SCIENCE_TWO, nil, {"TOOLS"})
 AddRecipe2("mountain_super_gildedaxe", { Ingredient("goldenaxe", 1), Ingredient("ms_gold_detail", 1) }, TECH.SCIENCE_TWO, nil, {"TOOLS"})
 AddRecipe2("mountain_super_gildedshovel", { Ingredient("goldenshovel", 1), Ingredient("ms_gold_detail", 1) }, TECH.SCIENCE_TWO, nil, {"TOOLS"})
+AddRecipe2("screamer_sewingkit", { Ingredient("boneshard", 4),  Ingredient("screamer_hair", 2)}, TECH.SCIENCE_TWO, nil, {"TOOLS"})
+
 -- Weapons
 AddRecipe2("mountain_copper_bat",  { Ingredient("ms_copper_detail", 2) }, TECH.SCIENCE_TWO, { image = "mountain_copper_bat_1.tex"}, {"WEAPONS"})
 AddRecipe2("mountain_aluminum_dagger", { Ingredient("twigs", 2), Ingredient("ms_alu_detail", 1) }, TECH.SCIENCE_TWO, nil, {"WEAPONS"})
@@ -654,3 +674,12 @@ AddRecipe2("turf_ms_snow",  { Ingredient("mountain_snowball", 2)}, TECH.TURFCRAF
 AddRecipe2("turf_ms_mountain_high", { Ingredient("flint", 2)}, TECH.TURFCRAFTING_TWO, {numtogive=4}, {"DECOR"})
 AddRecipe2("turf_ms_mountain_low", { Ingredient("cutgrass", 1), Ingredient("rocks", 1) }, TECH.TURFCRAFTING_TWO, {numtogive=4}, {"DECOR"})
 AddRecipe2("turf_ms_mountain_low_2", { Ingredient("cutgrass", 2)}, TECH.TURFCRAFTING_TWO, {numtogive=4}, {"DECOR"})
+
+-- Structures
+AddRecipe2("ms_bone_table", { Ingredient("log", 2), Ingredient("rope", 1), Ingredient("boneshard", 4)}, TECH.NONE, {nounlock=true, builder_tag="bonemolder", placer="ms_bone_table_placer", min_spacing=1.8})
+AddRecipe2("ms_bone_chair", { Ingredient("log", 1), Ingredient("boneshard", 2)}, TECH.NONE, {nounlock=true, builder_tag="bonemolder", placer="ms_bone_chair_placer", min_spacing=1.8})
+AddRecipe2("ms_bone_flowervase", { Ingredient("boneshard", 2)}, TECH.NONE, {nounlock=true, builder_tag="bonemolder"})
+AddRecipe2("ms_bone_torch", { Ingredient("twigs", 4), Ingredient("charcoal", 1), Ingredient("boneshard", 2)}, TECH.NONE, {nounlock=true, builder_tag="bonemolder", placer="ms_bone_torch_placer", min_spacing=1.8})
+
+-- Misc Items
+AddRecipe2("screamer_totem", { Ingredient("ms_weird_bone_1", 1),  Ingredient("ms_weird_bone_2", 1),  Ingredient("ms_weird_bone_3", 1),  Ingredient("screamer_hair", 1)}, TECH.MAGIC_THREE, nil, {"MAGIC"})

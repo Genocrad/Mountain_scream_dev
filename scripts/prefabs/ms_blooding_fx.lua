@@ -83,7 +83,7 @@ local function OnFlightUpdate(inst)
 		StartLand(inst)
 		return
 	end
-
+  
 	local x, y, z = inst.Transform:GetWorldPosition()
 	local dx, dy, dz = tx - x, ty - y, tz - z
 	local dist_sq = dx * dx + dy * dy + dz * dz

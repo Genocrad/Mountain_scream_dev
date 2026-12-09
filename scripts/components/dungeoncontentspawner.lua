@@ -379,38 +379,32 @@ function DungeonContentSpawner:SpawnLevelCommunities(level)
 end
 
 function DungeonContentSpawner:SpawnLevelCaveDecor(level)
-	local contents = TUNING.MS_LEVEL_CONTENTS[level]
-	local cave = contents ~= nil and contents.cave or nil
-	if cave == nil or cave.distributeprefabs == nil then
-		return 0
-	end
-
 	local overwatch = TheWorld.net ~= nil and TheWorld.net.components.dungeonmapoverwatch or nil
 	if overwatch == nil then
 		return 0
 	end
-
-	local points = overwatch:GetMobSpawnPoints(level)
+  local points = overwatch:GetMobSpawnPoints(level)
 	if points == nil or #points == 0 then
 		return 0
 	end
-
-	-- Cave spawn points are already filtered room samples (~30/room); no POINT_SAMPLE.
-	local chance = cave.distributepercent or 0
-	local clear_radius = cave.clear_radius or TUNING.MS_CONTENT_CLEAR_RADIUS or 1.25
+  
+	local clear_radius = TUNING.MS_CONTENT_CLEAR_RADIUS or 1.25
 	local map = TheWorld.Map
 	local spawned = 0
 
 	for _, point in ipairs(points) do
 		local x, z = point.x, point.y
-		if x ~= nil and z ~= nil
-			and math.random() < chance
+    local spawnkey = point.spawnkey
+		if x ~= nil and z ~= nil and spawnkey ~= nil
 			and IsSpawnableCaveTile(map:GetTileAtPoint(x, 0, z))
 			and map:IsPassableAtPoint(x, 0, z)
 			and IsPointClear(x, z, clear_radius)
 		then
+      local contents = TUNING.MS_SPAWNKEYS[spawnkey]
+      local cave = contents.ground
+      local chance = cave.distributepercent or 0
 			local prefab = PickPrefab(cave.distributeprefabs)
-			if prefab ~= nil then
+      if prefab ~= nil and math.random() < chance then
 				local ent = SpawnPrefab(prefab)
 				if ent ~= nil then
 					ent.Transform:SetPosition(x, 0, z)
@@ -420,8 +414,31 @@ function DungeonContentSpawner:SpawnLevelCaveDecor(level)
 		end
 	end
 
-  local caves = self:SpawnOnWallEntities(level)
+  local caves = self:SpawnCaveWallEntities(level)
 	return spawned + caves
+end
+
+function DungeonContentSpawner:SpawnCaveWallEntities(level)
+  local map = TheWorld.Map
+  local points = TheWorld.net ~= nil and TheWorld.net.components.dungeonmapoverwatch and TheWorld.net.components.dungeonmapoverwatch:GetOnWallSpawnPoints(level)
+  if not points then
+    return 0
+  end
+  local spawned = 0
+  for _, point in ipairs(points) do
+    local x, y, z, angle, spawnkey = point.x, point.y, point.z, point.angle, point.spawnkey
+    local contents = TUNING.MS_SPAWNKEYS[spawnkey].walls
+    local chance = contents.distributepercent
+    local distributeprefabs = contents.distributeprefabs
+    if math.random()< chance and IsSpawnableCaveTile(map:GetTileAtPoint(x, 0, z))  then
+      local prefab = PickPrefab(distributeprefabs)
+      local ent = SpawnPrefab(prefab)
+      ent.Transform:SetPosition(x, y, z)
+      ent.Transform:SetRotation(angle)
+      spawned = spawned + 1
+    end
+  end
+  return spawned
 end
 
 function DungeonContentSpawner:SpawnOnWallEntities(level)
@@ -455,9 +472,8 @@ function DungeonContentSpawner:SpawnLevel(level)
 	local herds = self:SpawnLevelHerds(level)
 	local communities = self:SpawnLevelCommunities(level)
 	local decor = self:SpawnLevelDecor(level)
-	local cave = self:SpawnLevelCaveDecor(level)
   local walls = self:SpawnOnWallEntities(level)
-	return decor + herds + communities + cave + walls
+	return decor + herds + communities + walls
 end
 
 
@@ -471,6 +487,8 @@ function DungeonContentSpawner:SpawnConfiguredLevels()
 	for level, _ in pairs(TUNING.MS_LEVEL_CONTENTS) do
 		self:SpawnLevel(level)
 	end
+  self:SpawnLevelCaveDecor(11)
+  self:SpawnLevelCaveDecor(12)
 end
 
 function DungeonContentSpawner:OnSave()

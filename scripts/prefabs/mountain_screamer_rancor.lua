@@ -45,17 +45,19 @@ local function OnUpdate(inst, dt)
     )
     
     local delta_teta = math.deg(math.acos(math.min((4 + dist_to_inst*dist_to_inst - hypotenuse*hypotenuse)/(4*dist_to_inst), 1)))
+    
     teta = math.deg(teta)
     teta2 = math.deg(teta2)
-    
-    if math.abs(teta + delta_teta - teta2) < 4 then
-      inst.Transform:SetRotation(teta + math.sqrt(math.sqrt(delta_teta)))
-      inst.last_angle = math.sqrt(math.sqrt(delta_teta))
-    elseif math.abs(teta - delta_teta - teta2) < 4 then
-      inst.Transform:SetRotation(teta - math.sqrt(math.sqrt(delta_teta)))
-      inst.last_angle = -math.sqrt(math.sqrt(delta_teta))
+
+    local teta_calc_1 = (teta + delta_teta > 180) and (-360 + teta + delta_teta) or teta + delta_teta
+    local teta_calc_2 = (teta - delta_teta < -180) and (360 + teta - delta_teta) or teta - delta_teta
+
+    if math.abs(teta_calc_1 - teta2) < math.abs(teta_calc_2 - teta2) then
+      inst.Transform:SetRotation(teta + math.pow(delta_teta, 0.25))
+      inst.last_angle = math.pow(delta_teta, 0.25)
     else
-      inst.Transform:SetRotation(teta +  inst.last_angle)
+      inst.Transform:SetRotation(teta - math.pow(delta_teta, 0.25))
+      inst.last_angle = -math.pow(delta_teta, 0.25)
     end
   
     -- Change speed. If the angle of rotation is small go faster, 
@@ -126,7 +128,7 @@ local function commonfn()
   inst.components.combat:SetKeepTargetFunction(KeepTargetFn)
   
   local updatelooper = inst:AddComponent("updatelooper")
-  inst:DoTaskInTime(1, function(inst)
+  inst:DoTaskInTime(0.3, function(inst)
     updatelooper:AddOnUpdateFn(OnUpdate)
     inst.Physics:SetCollisionCallback(OnCollide)
     inst.inertia = TUNING.MOUNTAIN_SCREAMER.RANCOR_SPEED_START

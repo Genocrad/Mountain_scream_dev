@@ -194,9 +194,9 @@ local function OnDecorTaken(inst, item)
     if item then
         if item.Physics then item.Physics:SetActive(true) end
         if item.Follower then item.Follower:StopFollowing() end
+        item.AnimState:SetFinalOffset(0)
     end
     inst:RemoveTag("burnt")
-    item.AnimState:SetFinalOffset(0)
     inst.AnimState:SetManualBB(0, -300, 600, 500)   
     if inst.components.container ~= nil then
       inst.components.container.canbeopened = true
