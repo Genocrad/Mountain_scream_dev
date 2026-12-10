@@ -11,15 +11,73 @@ GLOBAL.setfenv(1, GLOBAL)
 local EPIC_TAGS = { "epic" }
 local NO_EPIC_TAGS = { "noepicmusic" }
 
-local function musicsetup(inst)
-          
-          local old_startdanger = UpvalueHacker.GetUpvalue(inst.event_listeners["attacked"][TheWorld][1], "StartDanger")
+-- Other music mods (e.g. Uncompromising Mode) often wrap StartDanger first.
+-- Their wrappers keep StopBusy/StopDanger as _StopBusy/_StopDanger, or only on an inner _StartDanger.
+local function ResolveStartDangerUpvalue(start_danger, name)
+	if type(start_danger) ~= "function" then
+		return nil
+	end
+	local seen = {}
+	local fn = start_danger
+	for _ = 1, 8 do
+		if fn == nil or seen[fn] then
+			break
+		end
+		seen[fn] = true
+		local val = UpvalueHacker.GetUpvalue(fn, name)
+		if val ~= nil then
+			return val
+		end
+		val = UpvalueHacker.GetUpvalue(fn, "_" .. name)
+		if val ~= nil then
+			return val
+		end
+		fn = UpvalueHacker.GetUpvalue(fn, "_StartDanger")
+			or UpvalueHacker.GetUpvalue(fn, "old_startdanger")
+	end
+	return nil
+end
 
-          local oldSEASON_EPICFIGHT_MUSIC = UpvalueHacker.GetUpvalue(inst.event_listeners["attacked"][TheWorld][1], "StartDanger", "SEASON_EPICFIGHT_MUSIC")
-          local oldSEASON_DANGER_MUSIC = UpvalueHacker.GetUpvalue(inst.event_listeners["attacked"][TheWorld][1], "StartDanger", "SEASON_DANGER_MUSIC")
-          local StopBusy = UpvalueHacker.GetUpvalue(inst.event_listeners["attacked"][TheWorld][1], "StartDanger", "StopBusy")
-          local StopDanger = UpvalueHacker.GetUpvalue(inst.event_listeners["attacked"][TheWorld][1], "StartDanger", "StopDanger")
-          local _soundemitter = UpvalueHacker.GetUpvalue(inst.event_listeners["attacked"][TheWorld][1], "StartDanger", "_soundemitter")
+local function musicsetup(inst)
+          local attacked_listeners = inst.event_listeners["attacked"] and inst.event_listeners["attacked"][TheWorld]
+          if attacked_listeners == nil or attacked_listeners[1] == nil then
+            return
+          end
+          local attacked_fn = attacked_listeners[1]
+
+          local old_startdanger = UpvalueHacker.GetUpvalue(attacked_fn, "StartDanger")
+          if type(old_startdanger) ~= "function" then
+            print("[Mountain Scream] dynamicmusic: StartDanger missing, skip music hook")
+            return
+          end
+
+          local oldSEASON_EPICFIGHT_MUSIC = ResolveStartDangerUpvalue(old_startdanger, "SEASON_EPICFIGHT_MUSIC")
+          local oldSEASON_DANGER_MUSIC = ResolveStartDangerUpvalue(old_startdanger, "SEASON_DANGER_MUSIC")
+          local StopBusy = ResolveStartDangerUpvalue(old_startdanger, "StopBusy")
+          local StopDanger = ResolveStartDangerUpvalue(old_startdanger, "StopDanger")
+          local _soundemitter = ResolveStartDangerUpvalue(old_startdanger, "_soundemitter")
+            or (TheFocalPoint ~= nil and TheFocalPoint.SoundEmitter)
+
+          -- Last-resort: enabledynamicmusic still closes over vanilla StopDanger/StopBusy on many setups.
+          local enable_fn = TheWorld.event_listeners["enabledynamicmusic"]
+            and TheWorld.event_listeners["enabledynamicmusic"][TheWorld]
+            and TheWorld.event_listeners["enabledynamicmusic"][TheWorld][1]
+          if StopDanger == nil and enable_fn ~= nil then
+            StopDanger = UpvalueHacker.GetUpvalue(enable_fn, "StopDanger")
+          end
+          if StopBusy == nil and StopDanger ~= nil then
+            StopBusy = UpvalueHacker.GetUpvalue(StopDanger, "StopBusy")
+              or UpvalueHacker.GetUpvalue(StopDanger, "_StopBusy")
+          end
+          if StopBusy == nil and enable_fn ~= nil then
+            StopBusy = UpvalueHacker.GetUpvalue(enable_fn, "StopBusy")
+              or UpvalueHacker.GetUpvalue(enable_fn, "StopDanger", "StopBusy")
+          end
+
+          if type(StopBusy) ~= "function" or type(StopDanger) ~= "function" or _soundemitter == nil then
+            print("[Mountain Scream] dynamicmusic: incompatible music stack (StopBusy/StopDanger/_soundemitter), skip danger hook")
+            return
+          end
 
           local function StartDanger(player, ...)
             -- Hooks just in case
@@ -65,7 +123,7 @@ local function musicsetup(inst)
             end
           end
 
-          UpvalueHacker.SetUpvalue(inst.event_listeners["attacked"][TheWorld][1], StartDanger, "StartDanger")
+          UpvalueHacker.SetUpvalue(attacked_fn, StartDanger, "StartDanger")
 
           -- Now for busy theme.
 
