@@ -332,6 +332,30 @@ local function DoScreamDrain(inst)
   end
 end
 
+local function IsMsTechnicalTile(tile)
+  return tile == WORLD_TILES.VOID_TECHNICAL or
+  tile == WORLD_TILES.MS_MOUNTAIN_LOW_TECHNICAL or
+  tile == WORLD_TILES.MS_MOUNTAIN_LOW_2_TECHNICAL or
+  tile == WORLD_TILES.MS_MOUNTAIN_HIGH_TECHNICAL or
+  tile == WORLD_TILES.MS_PERMAFROST_TECHNICAL or 
+  tile == WORLD_TILES.MS_BRIDGE or 
+  (not tile == 1 and not TileGroupManager:IsLandTile(tile))
+end
+
+local function GetBlinkLandingPos(target)
+	local x, y, z = target.Transform:GetWorldPosition()
+  -- Way to easy to dodge. Like we need to just stay at the same spot so it does land
+  -- Hmmmm... Let's account how player moves into the position!
+  if target.components.locomotor then
+    local speed = target.components.locomotor:GetWalkSpeed()
+    local angle = -math.rad(target.Transform:GetRotation())
+    -- Sometimes, target will not move, obviously
+    if target.sg:HasStateTag("moving") and not IsMsTechnicalTile(TheWorld.Map:GetTileAtPoint(x + speed * math.cos(angle), 0, z + speed * math.sin(angle))) then
+      x,z  = x + speed * math.cos(angle), z + speed * math.sin(angle)
+    end
+  end
+  return Vector3(x, 0, z)
+end
 
 local function CanBlinkTo(inst, target)
 	if target == nil or not target:IsValid() then
@@ -344,21 +368,6 @@ local function CanBlinkTo(inst, target)
 	local min = TUNING.MOUNTAIN_SCREAMER.BLINK_MIN_DIST
 	local max = TUNING.MOUNTAIN_SCREAMER.BLINK_RANGE
 	return dsq >= min * min and dsq <= max * max
-end
-
-local function GetBlinkLandingPos(target)
-	local x, y, z = target.Transform:GetWorldPosition()
-  -- Way to easy to dodge. Like we need to just stay at the same spot so it does land
-  -- Hmmmm... Let's account how player moves into the position!
-  if target.components.locomotor then
-    local speed = target.components.locomotor:GetWalkSpeed()
-    local angle = -math.rad(target.Transform:GetRotation())
-    -- Sometimes, target will not move, obviously
-    if target.sg:HasStateTag("moving") then
-      x,z  = x + speed * math.cos(angle), z + speed * math.sin(angle)
-    end
-  end
-  return Vector3(x, 0, z)
 end
 
 local function ClearBlinkWarning(inst)
@@ -1375,8 +1384,9 @@ local states =
           for k,v in pairs(inst.devoured_inst) do
             if v ~= nil and v:IsValid() then
               if v:HasTag("player") then
-                v:PushEvent("knockback", { knocker = inst, radius = TUNING.MOUNTAIN_SCREAMER.WHIRLPOOL_RADIUS, strengthmult = TUNING.MOUNTAIN_SCREAMER.WHIRLPOOL_KNOCKBACK, forcelanded = true })
                 inst.components.combat:DoAttack(v)
+                inst.components.combat:DoAttack(v)
+                v:PushEvent("knockback", { knocker = inst, radius = TUNING.MOUNTAIN_SCREAMER.WHIRLPOOL_RADIUS, strengthmult = TUNING.MOUNTAIN_SCREAMER.WHIRLPOOL_KNOCKBACK, forcelanded = true })
               end
             end
           end

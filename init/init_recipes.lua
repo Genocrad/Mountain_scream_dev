@@ -639,7 +639,7 @@ AddRecipe2("mountain_copper_axe", { Ingredient("twigs", 2), Ingredient("ms_coppe
 AddRecipe2("mountain_aluminum_axe", { Ingredient("twigs", 2), Ingredient("ms_alu_detail", 1) }, TECH.SCIENCE_TWO, nil, {"TOOLS"})
 AddRecipe2("mountain_super_gildedaxe", { Ingredient("goldenaxe", 1), Ingredient("ms_gold_detail", 1) }, TECH.SCIENCE_TWO, nil, {"TOOLS"})
 AddRecipe2("mountain_super_gildedshovel", { Ingredient("goldenshovel", 1), Ingredient("ms_gold_detail", 1) }, TECH.SCIENCE_TWO, nil, {"TOOLS"})
-AddRecipe2("screamer_sewingkit", { Ingredient("boneshard", 4),  Ingredient("screamer_hair", 2)}, TECH.SCIENCE_TWO, nil, {"TOOLS"})
+AddRecipe2("screamer_sewingkit", { Ingredient("boneshard", 4),  Ingredient("screamer_hair", 2)}, TECH.NONE, {nounlock=true, builder_tag="bonemolder"})
 
 -- Weapons
 AddRecipe2("mountain_copper_bat",  { Ingredient("ms_copper_detail", 2) }, TECH.SCIENCE_TWO, { image = "mountain_copper_bat_1.tex"}, {"WEAPONS"})

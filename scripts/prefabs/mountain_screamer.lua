@@ -251,9 +251,11 @@ local function LeaveNow(inst)
 	inst:PushEvent("ms_screamer_leave")
 end
 
-local function RetargetFn(inst)
+local function RetargetFn(inst) 
 	if inst._stalking then
-		return nil
+		return FindEntity(inst, TUNING.MOUNTAIN_SCREAMER.ATTACK_RANGE, function(guy)
+      return inst.components.combat:CanTarget(guy)
+      end, TARGET_MUST_TAGS, TARGET_CANT_TAGS)
 	end
 	return FindEntity(inst, TUNING.MOUNTAIN_SCREAMER.DEAGGRO_DIST, function(guy)
 		return inst.components.combat:CanTarget(guy)
@@ -649,7 +651,7 @@ local function OnAttackOther(inst, data)
     if target then
       inst.components.health:DoDelta(TUNING.MOUNTAIN_SCREAMER.HIT_HEAL)
       if target.components.mightiness then
-        target.components.mightiness:DoDelta(-10, true)
+        target.components.mightiness:DoDelta(-20, true)
       end
       if target.components.singinginspiration then
         target.components.singinginspiration:DoDelta(-10, true)

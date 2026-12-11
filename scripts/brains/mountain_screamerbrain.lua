@@ -94,7 +94,7 @@ function Mountain_ScreamerBrain:OnStart()
 							WhileNode(function() return ShouldChase(self.inst) end, "chase and attack",
                 PriorityNode({
                   IfNode(function() 
-                    if self.inst.components.combat.target ~= nil and self.inst.components.combat.target:IsValid() and not self.inst._true_bossfight then
+                    if self.inst.components.combat.target ~= nil and self.inst.components.combat.target:IsValid() and self.inst._true_bossfight then
                       if self.inst:GetDistanceSqToInst(self.inst.components.combat.target) > self.inst.ranged_detect*self.inst.ranged_detect and not self.inst.components.timer:TimerExists("ranged_retaliation_cd")  then
                         return true
                       end

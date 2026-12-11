@@ -281,9 +281,6 @@ function self:SpawnBossEncounter(totem)
       screamer.Transform:SetPosition(sx, 0, sz)
       _screamer = screamer  
       inst:ListenForEvent("onremove", OnScreamerRemoved, screamer)
-      if screamer.StartStalk ~= nil then
-        screamer:StartStalk(player)
-      end
   end)
 end
 

@@ -35,6 +35,21 @@ local function OnCollideBone(inst, other)
   end
 end
   
+local function StartSpike(inst, variation)
+
+  if variation > 1 then
+    inst.AnimState:OverrideSymbol("bone1", "ms_fossil_spike", "bone"..tostring(variation))
+  end
+  
+  inst.basefx = SpawnPrefab("fossilspike_base")
+  inst.basefx.entity:SetParent(inst.entity)
+
+  inst.AnimState:PlayAnimation("fossil_pst")
+  
+end
+
+local NUM_VARIATIONS = 7
+
 local function bonefn()
     local inst = CreateEntity()
 
@@ -77,7 +92,9 @@ local function bonefn()
     
     inst.Physics:SetCollisionCallback(OnCollideBone)
     inst.persists = false
-
+    
+    inst:DoTaskInTime(0, StartSpike, math.random(NUM_VARIATIONS))
+    
     return inst
 end
 

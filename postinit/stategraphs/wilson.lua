@@ -660,6 +660,7 @@ AddStategraphState("wilson",
 			inst.components.locomotor:Clear()
 			inst:ClearBufferedAction()
 			inst.AnimState:PlayAnimation("scream1_pre")
+      inst.SoundEmitter:PlaySound("ms_sfx/ms_fx/screamer_scream", "scream", 0.5)
 		end,
     
     events = {
@@ -682,6 +683,13 @@ AddStategraphState("wilson",
 		end,
     
     onupdate = function(inst)
+      if inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD) ~= nil then
+        if inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD).components.armor then
+          inst.components.inventory:GetEquippedItem(EQUIPSLOTS.HEAD).components.armor:TakeDamage(0.2)
+        end
+      else
+        inst.sg:GoToState("idle")
+      end
       local x,y,z = inst.Transform:GetWorldPosition()
       for i, v in ipairs(TheSim:FindEntities(x, y, z, TUNING.SCREAMERHAT.RANGE, {"_health", "_combat"}, {"NOCLICK", "FX", "DECOR", "playerghost", "INLIMBO", "player"})) do
         if not v.components.health:IsDead() and not inst.components.combat:IsAlly(v) and v.components.hauntable and v.components.hauntable.panicable then
@@ -691,6 +699,7 @@ AddStategraphState("wilson",
     end,
     
     onexit = function(inst)
+       inst.SoundEmitter:KillSound("scream")
       inst.AnimState:PlayAnimation("scream1_pst")
 		end,
 	}

@@ -56,6 +56,13 @@ local function onunequip(inst, owner)
     owner.AnimState:Hide("HEAD_HAT_NOHELM")
     owner.AnimState:Hide("HEAD_HAT_HELM")
   end
+  if owner.sg then
+    if owner.sg:HasStateTag("scream") then
+      owner.sg:GoToState("idle")
+    end
+  end
+  inst:RemoveEventCallback("onhitother", OnAttackOther, owner)
+  owner.SoundEmitter:KillSound("scream")
   owner:RemoveTag("bonemolder")
 end
 

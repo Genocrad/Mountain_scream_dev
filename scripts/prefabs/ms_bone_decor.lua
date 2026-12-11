@@ -35,15 +35,52 @@ local function OnWork(inst, worker, workleft)
 end
 
 local function OnWorkFinish(inst)
+  if inst.lootkey then
+    inst:AddComponent("inventory")
+    for key, data in pairs(TUNING.MS_BONE_STRUCTURES.CHEST_LOOT[inst.lootkey]) do
+      key = string.gsub(key, "_zyz", "")
+      local amount = math.random(data.min, data.max)
+      if amount > 1 then
+        for i=1, amount do 
+          local prefab = SpawnPrefab(key)
+          inst.components.inventory:GiveItem(prefab)
+        end
+      elseif amount == 1 then
+        local prefab = SpawnPrefab(key)
+        if data.percent_min then
+          local percent = math.random(data.percent_min, data.percent_max)/100
+          if prefab.components.finiteuses then
+            prefab.components.finiteuses:SetPercent(percent)
+          elseif prefab.components.armor then
+            prefab.components.armor:SetPercent(percent)
+          end
+        end
+        inst.components.inventory:GiveItem(prefab)
+      end
+    end
+  end
   SpawnHitFx(inst)
   if inst.components.lootdropper then
     inst.components.lootdropper:DropLoot()
   end
+  if inst.components.inventory then
+    inst.components.inventory:DropEverything()
+  end
   inst:Remove()
 end
 
----------------------------------------------------------------------------------------------------------
+local function OnSave(inst, data)
+	data.lootkey = inst.lootkey
+end
 
+local function OnLoad(inst, data)
+  if data and data.lootkey then
+    inst.lootkey = data.lootkey
+  end
+end
+
+---------------------------------------------------------------------------------------------------------
+local index_loot = {"willow", "wolfgang", "wanda", "winona", "wigfrid", "wilson", "wurt", "warly", "waxwell", "woodie", "wes", "wickerbottom", "webber", "wormwood", "wortox", "walter"}
 local function MakeBoneStructure(def)
   SetSharedLootTable(def.name,
   {
@@ -117,7 +154,11 @@ local function MakeBoneStructure(def)
 		inst.components.workable.savestate = true
 		inst.components.workable:SetOnWorkCallback(OnWork)
 		inst.components.workable:SetOnFinishCallback(OnWorkFinish)
-    
+    if def.ischest then
+      inst.lootkey = index_loot[math.random(#index_loot)]
+      inst.OnSave = OnSave
+      inst.OnLoad = OnLoad
+    end
     AddSelfToFurnitureWatcher(inst)
     
 		return inst
@@ -171,5 +212,6 @@ return MakeBoneStructure({
 		hit_fx = "collapse_small",
 		obstacle_radius = 0.5,
     minimap = "ms_bone_chest",
+    ischest = true,
 	})
 	

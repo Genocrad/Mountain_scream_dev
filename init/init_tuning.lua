@@ -1166,7 +1166,72 @@ TUNING.MS_BONE_STRUCTURES = {
 	CHANDELIER_WORK_LEFT = 3,
 	RESTORE_TIME = TUNING.TOTAL_DAY_TIME * 2,
 	LOOT = "goldnugget",
-  BURN_TIME_TORCH = TUNING.TOTAL_DAY_TIME * 2
+  BURN_TIME_TORCH = TUNING.TOTAL_DAY_TIME * 2,
+  CHEST_LOOT = {
+    willow = { -- fire related stuff, i guess
+      firestaff = {min = 1, max = 1, percent_min = 40, percent_max = 100},
+      ms_coal = {min = 5, max = 10},
+      nightmarefuel = {min = 3, max = 8},
+    },
+    wolfgang = { -- Mining equip, Wolfgang strong
+      mountain_copper_pickaxe_zyz = {min = 1, max = 1, percent_min = 50, percent_max = 60}, -- Showcase that copper tools change with use
+      mountain_copper_pickaxe = {min = 1, max = 1, percent_min = 70, percent_max = 100},  
+      ms_alu_ore = {min = -1, max = 3},
+      ms_copper_ore = {min = -1, max = 3},
+      goldnugget = {min = -1, max = 3},
+    },
+    wanda = { -- No interest in all of the mountain stuff.
+      thulecite = {min = 2, max = 4}, 
+      armor_sanity = {min = 1, max = 1, percent_min = 70, percent_max = 100},  
+      nightmarefuel = {min = 2, max = 5},
+    },
+    winona = { -- She smithes for others. 
+      ms_copper_detail = {min = -1, max = 2}, 
+      ms_alu_detail = {min = -1, max = 2},  
+      ms_bronze_detail = {min = -1, max = 2},
+      sewing_detail = {min = -1, max = 2},
+    },
+    wigfrid = { -- Liked the new armor. Also showcase that one can repair bronze armor 
+      mountain_armor_copper = {min = 1, max = 1, percent_min = 30, percent_max = 60}, 
+      ms_bronze_detail = {min = 1, max = 3},
+      meat = {min = 1, max = 4},
+    },
+    wilson = { -- Tried alchemy
+      ms_golden_apple = {min = 1, max = 1}, 
+      beardhair = {min = 1, max = 5},
+    },
+    wurt = { -- Tried to collect material to build. Lets players build the furnace and anvil
+      cutstone = {min = 5, max = 7}, 
+      ms_alu_ore = {min = 3, max = 5},
+      ms_coal = {min = 3, max = 5},
+    },     
+    warly = { -- Tried to cook immidiatly. Also introduces local cuisine to players
+      mountain_tornado_sorbet = {min = 1, max = 2}, 
+      ms_apple_pie = {min = -1, max = 2},
+    },
+    waxwell = { -- Another "not interested in the mountain" guy
+      ruinshat = {min = 1, max = 1, percent_min = 20, percent_max = 50}, 
+      nightsword = {min = 1, max = 1, percent_min = 30, percent_max = 60}, 
+    },
+    woodie = { -- Mined a bunch
+      mountain_wooden_box = {min = 3, max = 6}, 
+      ms_geode_ore = {min = 1, max = 3}, 
+      mountain_suspicious_ore = {min = 2, max = 4},
+    },
+    wes = {}, -- unlucky, got got instanlty
+    wickerbottom = {}, -- Nothing for now, but add darts or something like this later
+    webber = {}, -- Got all of their stuff eaten(
+    wormwood = { -- Saw some bushes being torned by avalanche, search for a place to plant them(
+      dug_mountain_bush = {min = 3, max = 6}, 
+      ms_apple_core = {min = 2, max = 4}, 
+      bandage = {min = 2, max = 4}, 
+    },
+    wortox = { -- Decided to pull a prank on screamer... Did not and well
+      screamer_hair = {min = 1, max = 3},
+    },
+    walter = { -- undecided
+    },
+  }
 }
 
 TUNING.MS_HAT_SPAWNER = {
