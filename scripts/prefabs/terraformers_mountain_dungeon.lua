@@ -45,12 +45,7 @@ local function SetTileOrNoiseOrNoise(tile, rarity, x, z, snow_randomseed, snow_r
       TheWorld.components.undertile:SetTileUnderneath(x, z, current)
     end
   end
-  -- Luigi: Just doing it is cheaper then doing checks, i think?
-  for i = -10, 10 do
-    for j = -10, 10 do
-      TheWorld.net.components.dungeonmapoverwatch.cloud_tiles_planned_cords[x+i][z+j] = true
-    end
-  end
+  TheWorld.net.components.dungeonmapoverwatch:MarkCloudPlannedAround(x, z, 10)
   -- Now check if this is the furthest point.
   local centerx, centery = TheWorld.net.components.dungeonmapoverwatch._map_points_level_x:value()[level], TheWorld.net.components.dungeonmapoverwatch._map_points_level_y:value()[level]
   if centerx - x < -TheWorld.net.components.dungeonmapoverwatch.level_limits_xp[level] then

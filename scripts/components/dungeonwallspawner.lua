@@ -279,7 +279,7 @@ local function spawn_5x5_area(self, level, x,y, wall, normal_tile, technical_til
     for j = -2, 2 do
       TheWorld.Map:SetTile(tilex + i, tiley + j, normal_tile) 
       comparelevelborder(level, tilex + i, tiley + j)
-      TheWorld.net.components.dungeonmapoverwatch.cloud_tiles_planned_cords[tilex + i][tiley + j] = true
+      TheWorld.net.components.dungeonmapoverwatch:MarkCloudPlanned(tilex + i, tiley + j)
     end
   end
   for i = -1, 1 do 
@@ -306,7 +306,7 @@ local function spawn_5x5_area(self, level, x,y, wall, normal_tile, technical_til
   for i = -1, 1 do 
     for j = -1, 1 do
       TheWorld.Map:SetTile(tilex + i + TUNING.MS_TERRAFORMER_OFFSET_X[level] + random_x, tiley + j + TUNING.MS_TERRAFORMER_OFFSET_Y[level] + random_y, normal_tile) 
-      TheWorld.net.components.dungeonmapoverwatch.cloud_tiles_planned_cords[tilex + i + TUNING.MS_TERRAFORMER_OFFSET_X[level] + random_x][tiley + j + TUNING.MS_TERRAFORMER_OFFSET_Y[level] + random_y] = true
+      TheWorld.net.components.dungeonmapoverwatch:MarkCloudPlanned(tilex + i + TUNING.MS_TERRAFORMER_OFFSET_X[level] + random_x, tiley + j + TUNING.MS_TERRAFORMER_OFFSET_Y[level] + random_y)
       comparelevelborder(level+1, tilex + i + TUNING.MS_TERRAFORMER_OFFSET_X[level] + random_x, tiley + j + TUNING.MS_TERRAFORMER_OFFSET_Y[level] + random_y)
     end
   end
@@ -954,13 +954,7 @@ function DungeonWallSpawner:SanityCheck(entrance, exit)
       if tile == 1 or MountainTiles.IsCloudTile(tile) then
         local tile_x, tile_y = TheWorld.Map:GetTileXYAtPoint(x - deltax * i, 0, z - deltay * i)
 
-        for i = -7, 7 do
-          for j = -7, 7 do
-            
-
-            TheWorld.net.components.dungeonmapoverwatch.cloud_tiles_planned_cords[tile_x+i][tile_y+j] = true
-          end
-        end
+        TheWorld.net.components.dungeonmapoverwatch:MarkCloudPlannedAround(tile_x, tile_y, 7)
 
         TheWorld.Map:SetTile(tile_x, tile_y, WORLD_TILES.MS_BRIDGE)
       end
@@ -980,14 +974,11 @@ function DungeonWallSpawner:SpawnClouds()
 
         local tile = TheWorld.Map:GetTile(centerx + i, centery + j) 
 
-        if centerx + i >= 0 and centery + j >= 0 then 
-          if dungeonow.cloud_tiles_planned_cords[centerx + i][centery + j] == true then
-            
+        if centerx + i >= 0 and centery + j >= 0 and dungeonow:IsCloudPlanned(centerx + i, centery + j) then
             -- Preserve existing clouds and their region when floor bounds overlap.
             if not TileGroupManager:IsLandTile(tile) and not MountainTiles.IsCloudTile(tile) and tile ~= WORLD_TILES.VOID_TECHNICAL then
               TheWorld.Map:SetTile(centerx + i, centery + j, cloud_tile)
             end
-          end
         end
       end
     end

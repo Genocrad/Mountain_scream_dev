@@ -122,6 +122,31 @@ local DungeonMapOverwatch = Class(function(self, inst)
     end
 end)
 
+-- Cloud planning marks. Out-of-map coords are skipped: the table only covers
+-- -20..map_width / -20..map_height, and clouds cannot be placed off-map anyway.
+function DungeonMapOverwatch:MarkCloudPlanned(tx, ty)
+  local row = self.cloud_tiles_planned_cords[tx]
+  if row == nil or row[ty] == nil then
+    return false
+  end
+  row[ty] = true
+  return true
+end
+
+function DungeonMapOverwatch:MarkCloudPlannedAround(tx, ty, radius)
+  radius = radius or 10
+  for i = -radius, radius do
+    for j = -radius, radius do
+      self:MarkCloudPlanned(tx + i, ty + j)
+    end
+  end
+end
+
+function DungeonMapOverwatch:IsCloudPlanned(tx, ty)
+  local row = self.cloud_tiles_planned_cords[tx]
+  return row ~= nil and row[ty] == true
+end
+
 -- Spawn points 
 
 function DungeonMapOverwatch:AddSpawnPointsForCave(level,x,y, spawnkey)
