@@ -203,6 +203,14 @@ ___________________________ANNOUNCE.MS_TORNADO_MILKSHAKE_ABILITY_READY = {
 ___________________________ANNOUNCE.MS_TORNADO_MILKSHAKE_END = {
 	"I feel a little dizzy after all that...",
 }
+___________________________DESCRIBE.MS_KEA = "A green parrot from the mountain foothills."
+___________________________DESCRIBE.MS_LAUGHCREST = "It keeps eyeing the twigs and grass on the ground."
+___________________________DESCRIBE.MS_ROCKDOVE = "It pecks at stones as though they were seeds."
+___________________________DESCRIBE.MS_FROSTCREST = "A large bird from the snowy peaks. It looks fond of berries."
+___________________________DESCRIBE.MS_FEATHER_GREEN = "A green feather from a mountain bird."
+___________________________DESCRIBE.MS_FEATHER_GREY = "A grey feather from a mountain bird."
+___________________________DESCRIBE.MS_FEATHER_BROWN = "A brown feather from a mountain bird."
+
 ___________________________ANNOUNCE.MS_MOUNTAIN_GOLEM_DEFEND_ABSORB = {
 	"Those charged sandblocks are absorbing the damage for it!",
 	"Those charged sandblocks are healing it!",

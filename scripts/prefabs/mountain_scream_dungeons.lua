@@ -631,6 +631,7 @@ end
 local function master_postinit(inst)
     --Spawners
     inst:AddComponent("birdspawner")
+    inst:AddComponent("ms_birdspawner")
     inst:AddComponent("butterflyspawner")
     inst:AddComponent("hounded")
 

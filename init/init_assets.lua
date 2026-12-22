@@ -171,6 +171,12 @@ local MOUNTAIN_ITEMS = {
 	"ms_poisoned_apple",
 	"ms_geode_ore",
 	"ms_butterfly", -- placeholder inv icon; replace art in mountain_items atlas later
+	"ms_kea",
+	"ms_laughcrest",
+	"ms_rockdove",
+	"ms_feather_brown",
+	"ms_feather_green",
+	"ms_feather_grey",
   "screamerhat",
   "screamerhat_broken",
   "screamer_hair",

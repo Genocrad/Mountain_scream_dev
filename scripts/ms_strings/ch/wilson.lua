@@ -203,6 +203,14 @@ ___________________________ANNOUNCE.MS_TORNADO_MILKSHAKE_ABILITY_READY = {
 ___________________________ANNOUNCE.MS_TORNADO_MILKSHAKE_END = {
 	"折腾完感觉有点晕……",
 }
+___________________________DESCRIBE.MS_KEA = "一只来自山脚绿地的绿色鹦鹉。"
+___________________________DESCRIBE.MS_LAUGHCREST = "它一直盯着地上的树枝和草。"
+___________________________DESCRIBE.MS_ROCKDOVE = "它啄石头的样子，就像在啄种子。"
+___________________________DESCRIBE.MS_FROSTCREST = "一只来自雪峰的大鸟，看起来很喜欢浆果。"
+___________________________DESCRIBE.MS_FEATHER_GREEN = "一根来自山地鸟的绿色羽毛。"
+___________________________DESCRIBE.MS_FEATHER_GREY = "一根来自山地鸟的灰色羽毛。"
+___________________________DESCRIBE.MS_FEATHER_BROWN = "一根来自山地鸟的棕色羽毛。"
+
 ___________________________ANNOUNCE.MS_MOUNTAIN_GOLEM_DEFEND_ABSORB = {
 	"那些充能石塔在替它挡伤害！",
 	"那些充能石塔在给它回血！",

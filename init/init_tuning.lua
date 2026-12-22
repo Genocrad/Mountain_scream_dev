@@ -69,6 +69,9 @@ TUNING.MS_VARIANT_GROUPS = {
 	mountain_cockroach_nest = { "mountain_cockroach_nest_1", "mountain_cockroach_nest_2", "mountain_cockroach_nest_3" },
 	mountain_stalactite = { "mountain_stalactite_1", "mountain_stalactite_2", "mountain_stalactite_3" },
 	mountain_snowpeak_stone = { "mountain_snowpeak_stone_1", "mountain_snowpeak_stone_2", "mountain_snowpeak_stone_3" },
+	-- Three cliff-stone variants; equal random pick, separate from exposed ore (ms_wall_stone).
+	-- Disabled until the cliff-stone animation is adjusted.
+	-- ms_wall_cliff_stone = { "ms_wall_stone_1", "ms_wall_stone_2", "ms_wall_stone_3" },
 }
 
 local function ResolveVariantPrefab(name)
@@ -439,6 +442,7 @@ TUNING.MS_LEVEL_WALL_CONTENTS = {
 		distributeprefabs = {
 			ms_wall_stone = 0.1,
 			ms_wall_bush = 0.5,
+			-- ms_wall_cliff_stone = 0.5, -- Disabled until the cliff-stone animation is adjusted.
 		},  
   },
   [2] = {
@@ -446,6 +450,7 @@ TUNING.MS_LEVEL_WALL_CONTENTS = {
 		distributeprefabs = {
 			ms_wall_stone = 0.2,
 			ms_wall_bush = 0.5,
+			-- ms_wall_cliff_stone = 0.5, -- Disabled until the cliff-stone animation is adjusted.
 		},  
   },
   [3] = {
@@ -453,6 +458,7 @@ TUNING.MS_LEVEL_WALL_CONTENTS = {
 		distributeprefabs = {
 			ms_wall_stone = 0.4,
 			ms_wall_bush = 0.5,
+			-- ms_wall_cliff_stone = 0.5, -- Disabled until the cliff-stone animation is adjusted.
 		},
   },
   [4] = {
@@ -460,6 +466,7 @@ TUNING.MS_LEVEL_WALL_CONTENTS = {
 		distributeprefabs = {
 			ms_wall_stone = 1.0,
 			ms_wall_bush = 0.5,
+			-- ms_wall_cliff_stone = 0.5, -- Disabled until the cliff-stone animation is adjusted.
 		},
     -- EN: Cave-wall props; level must match SpawnCaveLayout(..., 4) in caves.lua.
     -- 中文：洞穴墙饰；层号须与 caves.lua 中 SpawnCaveLayout(..., 4) 一致。
@@ -472,6 +479,7 @@ TUNING.MS_LEVEL_WALL_CONTENTS = {
 		distributeprefabs = {
 			ms_wall_stone = 1.0,
 			ms_wall_bush = 0.5,
+			-- ms_wall_cliff_stone = 0.5, -- Disabled until the cliff-stone animation is adjusted.
 		},
   },
   [6] = {
