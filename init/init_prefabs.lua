@@ -61,6 +61,7 @@ PrefabFiles = {
 	"ms_birds",
 	"ms_frostcrest",
 	"ms_feathers",
+	"ms_blowdarts",
 	"ms_eggs",
 	"mountain_windhorn",
 	"mountain_tornado",

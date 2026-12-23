@@ -210,6 +210,9 @@ ___________________________DESCRIBE.MS_FROSTCREST = "A large bird from the snowy
 ___________________________DESCRIBE.MS_FEATHER_GREEN = "A green feather from a mountain bird."
 ___________________________DESCRIBE.MS_FEATHER_GREY = "A grey feather from a mountain bird."
 ___________________________DESCRIBE.MS_FEATHER_BROWN = "A brown feather from a mountain bird."
+___________________________DESCRIBE.MS_BLOWDART_GREEN = "A blow dart fletched with a green feather."
+___________________________DESCRIBE.MS_BLOWDART_GREY = "A blow dart fletched with a grey feather."
+___________________________DESCRIBE.MS_BLOWDART_BROWN = "A blow dart fletched with a brown feather."
 ___________________________DESCRIBE.MS_STONE_EGG = "An egg as hard as a rock. Something must have been eating a lot of stones."
 
 ___________________________ANNOUNCE.MS_MOUNTAIN_GOLEM_DEFEND_ABSORB = {

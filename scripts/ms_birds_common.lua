@@ -100,7 +100,25 @@ function M.IsCaveNight()
 	return TheWorld.state.isnight
 end
 
+-- Mountain floors use the cave clock, but they are open air. Birds there
+-- should sleep and wake with day and night, the same way forest birds do.
+-- The cave floors still use the cave light check.
+function M.IsMountainOutdoor(inst)
+	if not M.IsMountainWorld() then
+		return false
+	end
+	if inst == nil then
+		return true
+	end
+	local x, _, z = inst.Transform:GetWorldPosition()
+	local level = M.GetLevel(x, z)
+	return level == nil or level < (TUNING.MS_CAVES_START or 10)
+end
+
 function M.SleepTest(inst)
+	if M.IsMountainOutdoor(inst) then
+		return StandardSleepChecks(inst) and M.IsCaveNight()
+	end
 	local watchlight = inst.LightWatcher ~= nil or (inst.components.sleeper ~= nil and inst.components.sleeper.watchlight)
 	return StandardSleepChecks(inst)
 		and M.IsCaveNight()
@@ -108,6 +126,9 @@ function M.SleepTest(inst)
 end
 
 function M.WakeTest(inst)
+	if M.IsMountainOutdoor(inst) then
+		return StandardWakeChecks(inst) or not M.IsCaveNight()
+	end
 	local watchlight = inst.LightWatcher ~= nil or (inst.components.sleeper ~= nil and inst.components.sleeper.watchlight)
 	return StandardWakeChecks(inst)
 		or (not M.IsCaveNight() and (not watchlight or inst:IsInLight()))
@@ -171,12 +192,39 @@ function M.GetBirdsForPoint(x, z)
 	return nil
 end
 
-function M.IsFoodFor(bird, item)
+function M.IsDietFood(bird, item)
 	if item == nil or not item:IsValid() or bird == nil then
 		return false
 	end
 	local foods = M.FOODS[bird.prefab]
-	if foods == nil or not foods[item.prefab] then
+	return foods ~= nil and foods[item.prefab] == true
+end
+
+function M.IsHeldBird(bird)
+	if bird == nil then
+		return false
+	end
+	local inventoryitem = bird.components.inventoryitem
+	if inventoryitem ~= nil then
+		return inventoryitem:IsHeld()
+	end
+	local replica = bird.replica ~= nil and bird.replica.inventoryitem or nil
+	return replica ~= nil and replica:IsHeld()
+end
+
+-- Feeding a bird that is sitting in the inventory. Ground checks do not apply.
+function M.CanInventoryFeed(bird, item)
+	return bird ~= nil
+		and M.SMALL_BIRDS[bird.prefab] == true
+		and M.IsHeldBird(bird)
+		and M.IsDietFood(bird, item)
+end
+
+function M.IsFoodFor(bird, item)
+	if item == nil or not item:IsValid() or bird == nil then
+		return false
+	end
+	if not M.IsDietFood(bird, item) then
 		return false
 	end
 	if item:IsInLimbo() or item:HasTag("INLIMBO") then
@@ -217,6 +265,25 @@ function M.FindFood(bird, radius)
 	return best
 end
 
+local function AcceptDietFood(inst, food, old_fn, ...)
+	-- Inventory feeding uses the same foods as the bird's diet. The ground
+	-- test rejects held items, which is why a bird in the equipment slot
+	-- could not be fed.
+	if M.CanInventoryFeed(inst, food) then
+		if food.components.edible == nil then
+			return true
+		end
+		return old_fn(...)
+	end
+	if not M.IsFoodFor(inst, food) then
+		return false
+	end
+	if food.components.edible == nil then
+		return true
+	end
+	return old_fn(...)
+end
+
 function M.RestrictDiet(inst)
 	local eater = inst.components.eater
 	if eater == nil then
@@ -224,23 +291,27 @@ function M.RestrictDiet(inst)
 	end
 	local old_can_eat = eater.CanEat
 	local old_prefers = eater.PrefersToEat
+	local old_eat = eater.Eat
 	eater.CanEat = function(self, food, ...)
-		if not M.IsFoodFor(self.inst, food) then
-			return false
-		end
-		if food.components.edible == nil then
-			return true
-		end
-		return old_can_eat(self, food, ...)
+		return AcceptDietFood(self.inst, food, old_can_eat, self, food, ...)
 	end
 	eater.PrefersToEat = function(self, food, ...)
-		if not M.IsFoodFor(self.inst, food) then
-			return false
-		end
-		if food.components.edible == nil then
+		return AcceptDietFood(self.inst, food, old_prefers, self, food, ...)
+	end
+	-- Vanilla Eat requires an edible component. The wooden box has none.
+	eater.Eat = function(self, food, feeder, ...)
+		if food ~= nil
+			and food.components.edible == nil
+			and M.CanInventoryFeed(self.inst, food) then
+			M.ConsumeOne(food)
+			if self.inst.components.perishable ~= nil then
+				self.inst.components.perishable:SetPercent(1)
+			end
+			self.inst:PushEvent("oneat", { food = food, feeder = feeder })
+			self.lasteattime = GetTime()
 			return true
 		end
-		return old_prefers(self, food, ...)
+		return old_eat(self, food, feeder, ...)
 	end
 	-- Each bite removes a single item from a stack.
 	eater.eatwholestack = false

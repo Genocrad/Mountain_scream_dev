@@ -135,6 +135,9 @@ local function fn()
 	-- Bait for the kea: it can be put in a bird trap.
 	inst:AddComponent("bait")
 
+	-- Bird cages only offer Give for tradable items.
+	inst:AddComponent("tradable")
+
 	inst:AddComponent("inventoryitem")
 	inst.components.inventoryitem.atlasname = MS_ITEMS_ATLAS
 	inst.components.inventoryitem.imagename = "mountain_wooden_box"

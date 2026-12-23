@@ -321,3 +321,32 @@ AddComponentAction("USEITEM", "screamersewingkit", function(inst, doer, target, 
 end)
 
 AddStategraphActionHandler("wilson", ActionHandler(ACTIONS.MS_SEW, "domediumaction"))
+
+------------------------------------------------------------------------------------------------------------------------
+-- 装备栏里的山地小鸟：木果没有 edible，原版不会给出喂食动作
+
+local BirdCommon = require("ms_birds_common")
+
+AddComponentAction("USEITEM", "inventoryitem", function(inst, doer, target, actions, right)
+	if not right or target == nil or inst == nil then
+		return
+	end
+	if not BirdCommon.SMALL_BIRDS[target.prefab] then
+		return
+	end
+	local replica = target.replica ~= nil and target.replica.inventoryitem or nil
+	if replica == nil or not replica:IsHeld() then
+		return
+	end
+	local foods = BirdCommon.FOODS[target.prefab]
+	if foods == nil or not foods[inst.prefab] then
+		return
+	end
+	-- Edible diet foods already get Feed from the vanilla edible action.
+	for _, foodtype in pairs(FOODTYPE) do
+		if inst:HasTag("edible_" .. foodtype) then
+			return
+		end
+	end
+	table.insert(actions, ACTIONS.FEED)
+end)
