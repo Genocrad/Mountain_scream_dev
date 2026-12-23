@@ -132,6 +132,9 @@ local function fn()
 
 	inst:AddComponent("inspectable")
 
+	-- Bait for the kea: it can be put in a bird trap.
+	inst:AddComponent("bait")
+
 	inst:AddComponent("inventoryitem")
 	inst.components.inventoryitem.atlasname = MS_ITEMS_ATLAS
 	inst.components.inventoryitem.imagename = "mountain_wooden_box"

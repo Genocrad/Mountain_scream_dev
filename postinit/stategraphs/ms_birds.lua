@@ -145,42 +145,4 @@ AddStategraphPostInit("bird", function(sg)
 			end
 		end
 	end
-
-	local glide = sg.states.glide
-	if glide ~= nil then
-		local old_update = glide.onupdate
-		glide.onupdate = function(inst, dt)
-			local was_airborne = inst.Transform:GetWorldPosition() ~= nil
-			local _, y = inst.Transform:GetWorldPosition()
-			if old_update ~= nil then
-				old_update(inst, dt)
-			end
-			if IsSmallMountainBird(inst) and was_airborne and y > 0.1 then
-				local _, new_y = inst.Transform:GetWorldPosition()
-				if new_y <= 0.1 and not inst.sg:HasStateTag("flight") then
-					Common.TryDropLeaving(inst)
-				end
-			end
-		end
-	end
-
-	local flyaway = sg.states.flyaway
-	if flyaway ~= nil then
-		local old_enter = flyaway.onenter
-		flyaway.onenter = function(inst, ...)
-			-- Laughcrest and rockdove bring their own food when they land, so
-			-- they do not also leave the vanilla seed items when flying away.
-			local spawner = nil
-			if inst.prefab == "ms_laughcrest" or inst.prefab == "ms_rockdove" then
-				spawner = inst.components.periodicspawner
-				inst.components.periodicspawner = nil
-			end
-			if old_enter ~= nil then
-				old_enter(inst, ...)
-			end
-			if spawner ~= nil then
-				inst.components.periodicspawner = spawner
-			end
-		end
-	end
 end)

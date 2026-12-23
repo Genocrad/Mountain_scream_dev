@@ -32,52 +32,7 @@ local function OnPutInInventory(inst)
 end
 
 local function OnDropped(inst)
-	inst._ms_arrived_from_sky = nil
 	inst.sg:GoToState("stunned")
-end
-
--- Vanilla birds sometimes leave seeds when they fly away.
-local function ChooseKeaItem()
-	local mercy_items = { "flint", "flint", "flint", "twigs", "twigs", "cutgrass" }
-	return mercy_items[math.random(#mercy_items)]
-end
-
-local function ChooseKeaSeeds()
-	return not TheWorld.state.iswinter and "seeds" or nil
-end
-
-local function KeaLeaving(inst)
-	if TheWorld.state.cycles <= 3 then
-		return ChooseKeaSeeds()
-	end
-
-	local x, y, z = inst.Transform:GetWorldPosition()
-	local players = FindPlayersInRange(x, y, z, 20, true)
-	local oldestplayer = -1
-	for _, player in ipairs(players) do
-		if player.components.age ~= nil then
-			local playerage = player.components.age:GetAgeInDays()
-			if playerage > oldestplayer then
-				oldestplayer = playerage
-			end
-		end
-	end
-
-	if oldestplayer >= 3 then
-		local year = TheWorld.state.autumnlength + TheWorld.state.winterlength + TheWorld.state.springlength + TheWorld.state.summerlength
-		if oldestplayer <= TheWorld.state.autumnlength then
-			return ChooseKeaSeeds()
-		elseif oldestplayer <= year then
-			return math.random() <= GetEntitiesLuckChance(players, TUNING.BIRD_DROP_SEEDS_CHANCE_ONEYEAR, LuckFormulas.BirdDropItem) and ChooseKeaSeeds() or nil
-		else
-			return math.random() <= GetEntitiesLuckChance(players, TUNING.BIRD_DROP_SEEDS_CHANCE_PASTONEYEAR, LuckFormulas.BirdDropItem) and ChooseKeaSeeds() or nil
-		end
-	end
-
-	return oldestplayer >= 0
-		and math.random() <= GetEntitiesLuckChance(players, TUNING.BIRD_DROP_ITEM_BASE_CHANCE - oldestplayer * 0.1, LuckFormulas.BirdDropItem)
-		and ChooseKeaItem()
-		or ChooseKeaSeeds()
 end
 
 local function SetupKeaLoot(inst)
@@ -117,29 +72,21 @@ local DEFS = {
 		icon = "ms_kea",
 		diet = { FOODTYPE.SEEDS },
 		loot = SetupKeaLoot,
-		seeks_food = false,
-		vanilla_leavings = true,
-		prefabs = { "seeds", "smallmeat", "cookedsmallmeat", "flint", "twigs", "cutgrass", "ms_feather_green", "birdcorpse" },
+		prefabs = { "seeds", "mountain_wooden_box", "smallmeat", "cookedsmallmeat", "ms_feather_green", "birdcorpse" },
 	},
 	ms_laughcrest = {
 		sound = "robin",
 		icon = "ms_laughcrest",
 		diet = { FOODTYPE.ROUGHAGE },
 		loot = SetupLaughcrestLoot,
-		seeks_food = true,
 		prefabs = { "twigs", "cutgrass", "smallmeat", "cookedsmallmeat", "ms_feather_brown", "birdcorpse" },
 	},
 	ms_rockdove = {
 		sound = "crow",
 		icon = "ms_rockdove",
-		diet = { FOODTYPE.ELEMENTAL, FOODTYPE.BURNT },
+		diet = { FOODTYPE.ELEMENTAL },
 		loot = SetupRockdoveLoot,
-		seeks_food = true,
-		prefabs = {
-			"rocks", "flint", "goldnugget", "nitre",
-			"ms_copper_ore", "ms_alu_ore", "ms_coal", "ms_geode_ore", "mountain_suspicious_ore",
-			"smallmeat", "cookedsmallmeat", "ms_feather_grey", "birdcorpse",
-		},
+		prefabs = { "rocks", "flint", "smallmeat", "cookedsmallmeat", "ms_feather_grey", "birdcorpse" },
 	},
 }
 
@@ -201,7 +148,6 @@ local function MakeBird(name, def)
 
 		inst.sounds = sounds
 		inst.trappedbuild = Common.GetBirdBuild(name)
-		inst._ms_seeks_food = def.seeks_food
 		inst.flyawaydistance = TUNING.BIRD_SEE_THREAT_DISTANCE
 
 		-- Lunar hail mutation is disabled for these birds.
@@ -256,9 +202,11 @@ local function MakeBird(name, def)
 		inst.components.hauntable:SetHauntValue(TUNING.HAUNT_TINY)
 		inst.components.hauntable.panicable = true
 
-		if def.vanilla_leavings and not GetGameModeProperty("disable_bird_mercy_items") then
+		-- Like the vanilla birds, they may leave an item behind when they fly
+		-- away (SGbird calls periodicspawner:TrySpawn with a 20% chance).
+		if not GetGameModeProperty("disable_bird_mercy_items") then
 			inst:AddComponent("periodicspawner")
-			inst.components.periodicspawner:SetPrefab(KeaLeaving)
+			inst.components.periodicspawner:SetPrefab(Common.MakeLeavingChooser(name))
 			inst.components.periodicspawner:SetDensityInRange(20, 2)
 			inst.components.periodicspawner:SetMinimumSpacing(8)
 		end

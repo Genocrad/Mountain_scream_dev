@@ -33,9 +33,13 @@ function M.IsMountainBirdBuild(build)
 	return prefab ~= nil and M.SMALL_BIRDS[prefab] == true
 end
 
+-- What each bird eats. Like the vanilla birds, they do not walk around looking
+-- for food: they are attracted when they land (the item must have a bait
+-- component) and they leave the same items behind when they fly away.
 M.FOODS = {
 	ms_kea = {
 		seeds = true,
+		mountain_wooden_box = true,
 	},
 	ms_laughcrest = {
 		twigs = true,
@@ -44,13 +48,6 @@ M.FOODS = {
 	ms_rockdove = {
 		rocks = true,
 		flint = true,
-		goldnugget = true,
-		nitre = true,
-		ms_copper_ore = true,
-		ms_alu_ore = true,
-		ms_coal = true,
-		ms_geode_ore = true,
-		mountain_suspicious_ore = true,
 	},
 	ms_frostcrest = {
 		berries = true,
@@ -58,26 +55,42 @@ M.FOODS = {
 	},
 }
 
--- Items these birds can leave behind when they arrive.
+-- Items the small birds may leave behind when they fly away. Both items of a
+-- bird have the same weight.
 M.LEAVINGS = {
+	ms_kea = { "seeds", "mountain_wooden_box" },
 	ms_laughcrest = { "twigs", "cutgrass" },
-	ms_rockdove = {
-		"rocks",
-		"flint",
-		"flint",
-		"goldnugget",
-		"nitre",
-		"ms_copper_ore",
-		"ms_alu_ore",
-		"ms_coal",
-	},
+	ms_rockdove = { "rocks", "flint" },
 }
+
+-- Vanilla items that do not have a bait component yet but are bait for the
+-- mountain birds, so that they can be placed in a bird trap.
+M.EXTRA_BAIT_PREFABS = { "twigs", "cutgrass" }
 
 local ITEM_CANT_TAGS = { "INLIMBO", "outofreach", "NOCLICK", "FX" }
 local DANGER_TAGS = { "scarytoprey" }
 
 function M.IsMountainWorld()
 	return TheWorld ~= nil and TheWorld:HasTag("mountain_scream_dungeons")
+end
+
+-- The bird that a bird trap with this bait is meant to catch.
+function M.GetBirdForBait(bait_prefab)
+	for _, prefab in ipairs({ "ms_kea", "ms_laughcrest", "ms_rockdove" }) do
+		if M.FOODS[prefab][bait_prefab] then
+			return prefab
+		end
+	end
+	return nil
+end
+
+-- A bird trap only catches a mountain bird when the bait matches that bird.
+-- Other animals are not restricted.
+function M.CanTrapBird(bird, bait)
+	if not M.SMALL_BIRDS[bird.prefab] then
+		return true
+	end
+	return bait ~= nil and bait:IsValid() and M.FOODS[bird.prefab][bait.prefab] == true
 end
 
 function M.IsCaveNight()
@@ -172,7 +185,7 @@ function M.IsFoodFor(bird, item)
 	if item.components.inventoryitem ~= nil and item.components.inventoryitem:IsHeld() then
 		return false
 	end
-	-- Copper and aluminium ore have no edible component, but the rock dove still eats them.
+	-- The wooden box has no edible component, but the kea still eats it.
 	if item.components.inventoryitem == nil then
 		return false
 	end
@@ -183,6 +196,7 @@ function M.IsDangerNearby(x, y, z)
 	return TheSim:CountEntities(x, y, z, 8, DANGER_TAGS) > 0
 end
 
+-- Only the frostcrest looks for food; the small birds do not.
 function M.FindFood(bird, radius)
 	local x, y, z = bird.Transform:GetWorldPosition()
 	local ents = TheSim:FindEntities(x, y, z, radius, nil, ITEM_CANT_TAGS)
@@ -232,16 +246,6 @@ function M.RestrictDiet(inst)
 	eater.eatwholestack = false
 end
 
-local function CountNearby(x, z, prefab, radius)
-	local count = 0
-	for _, ent in ipairs(TheSim:FindEntities(x, 0, z, radius, nil, ITEM_CANT_TAGS)) do
-		if ent.prefab == prefab then
-			count = count + 1
-		end
-	end
-	return count
-end
-
 -- Removes one item from a target that has no edible component.
 function M.ConsumeOne(item)
 	if item == nil or not item:IsValid() then
@@ -257,42 +261,12 @@ function M.ConsumeOne(item)
 	end
 end
 
-function M.TryDropLeaving(inst)
-	local choices = M.LEAVINGS[inst.prefab]
-	if choices == nil or not inst._ms_arrived_from_sky then
-		return
-	end
-	inst._ms_arrived_from_sky = nil
-
-	if math.random() > (TUNING.BIRD_LEAVINGS_CHANCE or 0.2) then
-		return
-	end
-
-	local x, y, z = inst.Transform:GetWorldPosition()
-	-- Do not pile up items where the same food is already lying around.
-	if M.FindFood(inst, 3) ~= nil then
-		return
-	end
-
-	local prefab = choices[math.random(#choices)]
-	if CountNearby(x, z, prefab, 20) >= 2 then
-		return
-	end
-
-	local item = SpawnPrefab(prefab)
-	if item == nil then
-		return
-	end
-	local angle = math.random() * TWOPI
-	local dist = 0.4 + math.random() * 0.6
-	local px = x + math.cos(angle) * dist
-	local pz = z - math.sin(angle) * dist
-	if not TheWorld.Map:IsPassableAtPoint(px, 0, pz) then
-		px, pz = x, z
-	end
-	item.Transform:SetPosition(px, 0, pz)
-	if item.Physics ~= nil then
-		item.Physics:SetVel(math.cos(angle) * 1.5, 3, -math.sin(angle) * 1.5)
+-- Chooser for the periodicspawner of a small bird. The vanilla birds call it
+-- when they fly away (20% chance), so these items are left behind then.
+function M.MakeLeavingChooser(bird_prefab)
+	local choices = M.LEAVINGS[bird_prefab]
+	return function()
+		return choices[math.random(#choices)]
 	end
 end
 

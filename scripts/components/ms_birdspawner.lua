@@ -102,7 +102,9 @@ return Class(function(self, inst)
 		local probe = { prefab = prefab }
 		local ents = TheSim:FindEntities(point.x, 0, point.z, 15, nil, BAIT_CANT_TAGS)
 		for _, item in ipairs(ents) do
-			if foods[item.prefab] and Common.IsFoodFor(probe, item) then
+			-- As in vanilla, only bait attracts a landing bird. Bait lying in a
+			-- bird trap counts too, so the bird lands on the trap.
+			if foods[item.prefab] and item.components.bait ~= nil and Common.IsFoodFor(probe, item) then
 				local x, y, z = item.Transform:GetWorldPosition()
 				if not Common.IsDangerNearby(x, y, z) and ValidPoint(x, z) then
 					return item
@@ -149,23 +151,8 @@ return Class(function(self, inst)
 			if bird.components.eater ~= nil and bird.components.eater:CanEat(food) then
 				bird:PushBufferedAction(BufferedAction(bird, food, ACTIONS.EAT))
 			end
-		else
-			-- Vanilla birds may land in a baited bird trap.
-			local traps = TheSim:FindEntities(point.x, 0, point.z, 15, { "trap" }, BAIT_CANT_TAGS)
-			for _, trap in ipairs(traps) do
-				if bird:HasTag("bird")
-					and trap.components.trap ~= nil
-					and trap.components.trap.isset
-					and not trap.components.trap.issprung
-					and (trap.components.trap.targettag == nil or bird:HasTag(trap.components.trap.targettag))
-					and math.random() < (TUNING.BIRD_TRAP_CHANCE or 0.025) then
-					x, y, z = trap.Transform:GetWorldPosition()
-					break
-				end
-			end
 		end
 
-		bird._ms_arrived_from_sky = true
 		bird.Physics:Teleport(x, prefab == "ms_frostcrest" and 30 or 15, z)
 		if prefab == "ms_frostcrest" and bird.sg ~= nil then
 			bird.sg:GoToState("glide")
@@ -196,6 +183,25 @@ return Class(function(self, inst)
 			end
 		end
 		return self:SpawnBirdAt(point, small)
+	end
+
+	-- Used by a bird trap that catches a bird while off screen. Only the bird
+	-- that the bait is meant for can be caught, and only where it lives.
+	function self:SpawnBirdForBait(point, bait_prefab)
+		local prefab = Common.GetBirdForBait(bait_prefab)
+		if prefab == nil then
+			return nil
+		end
+		local choices = Common.GetBirdsForPoint(point.x, point.z)
+		if choices == nil then
+			return nil
+		end
+		for _, allowed in ipairs(choices) do
+			if allowed == prefab then
+				return self:SpawnBirdAt(point, { prefab })
+			end
+		end
+		return nil
 	end
 
 	function self:SpawnCorpse(point)

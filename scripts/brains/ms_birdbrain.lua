@@ -7,7 +7,6 @@ end)
 local FLYAWAY_CANT_TAGS = { "notarget", "INLIMBO" }
 local FLYAWAY_ONEOF_TAGS = { "player", "monster", "scarytoprey" }
 
-local SEEK_RANGE = 12
 local EAT_RANGE = 1.3
 
 local function ShouldFlyAway(inst)
@@ -28,20 +27,14 @@ local function FlyAway(inst)
 	inst:PushEvent("flyaway")
 end
 
+-- Like the vanilla birds, these birds never look for food on the ground. They
+-- only eat the item they were attracted to when they landed.
 local function GetFoodTarget(inst)
-	if not inst._ms_seeks_food then
-		local action = inst:GetBufferedAction()
-		if action ~= nil and action.action == ACTIONS.EAT and Common.IsFoodFor(inst, action.target) then
-			return action.target
-		end
-		return nil
-	end
-
 	local action = inst:GetBufferedAction()
 	if action ~= nil and action.action == ACTIONS.EAT and Common.IsFoodFor(inst, action.target) then
 		return action.target
 	end
-	return Common.FindFood(inst, SEEK_RANGE)
+	return nil
 end
 
 local function WantsFood(inst)
