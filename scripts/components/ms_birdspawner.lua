@@ -210,7 +210,7 @@ return Class(function(self, inst)
 			return nil
 		end
 		corpse.AnimState:SetBank(prefab)
-		corpse.AnimState:SetBuild(prefab)
+		corpse.AnimState:SetBuild(Common.GetBirdBuild(prefab))
 		if corpse.sg ~= nil then
 			corpse.sg.mem.nolunarmutate = true
 			corpse.sg:GoToState("corpse_fall")

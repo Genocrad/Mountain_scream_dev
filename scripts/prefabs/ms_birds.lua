@@ -185,7 +185,7 @@ local function MakeBird(name, def)
 		inst.Transform:SetTwoFaced()
 
 		inst.AnimState:SetBank(name)
-		inst.AnimState:SetBuild(name)
+		inst.AnimState:SetBuild(Common.GetBirdBuild(name))
 		inst.AnimState:PlayAnimation("idle")
 
 		inst.DynamicShadow:SetSize(1, 0.75)
@@ -200,7 +200,7 @@ local function MakeBird(name, def)
 		end
 
 		inst.sounds = sounds
-		inst.trappedbuild = name
+		inst.trappedbuild = Common.GetBirdBuild(name)
 		inst._ms_seeks_food = def.seeks_food
 		inst.flyawaydistance = TUNING.BIRD_SEE_THREAT_DISTANCE
 

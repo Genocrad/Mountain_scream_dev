@@ -15,6 +15,24 @@ M.ALL_BIRDS = {
 	ms_frostcrest = true,
 }
 
+function M.GetBirdBuild(prefab)
+	if M.SMALL_BIRDS[prefab] then
+		return prefab .. "_build"
+	end
+	return prefab
+end
+
+function M.IsMountainBirdBuild(build)
+	if build == nil then
+		return false
+	end
+	if M.ALL_BIRDS[build] then
+		return true
+	end
+	local prefab = build:match("^(.*)_build$")
+	return prefab ~= nil and M.SMALL_BIRDS[prefab] == true
+end
+
 M.FOODS = {
 	ms_kea = {
 		seeds = true,

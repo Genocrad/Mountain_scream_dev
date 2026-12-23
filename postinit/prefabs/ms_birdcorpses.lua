@@ -1,8 +1,7 @@
 local Common = require("ms_birds_common")
 
 local function IsMountainCorpse(inst)
-	local build = inst.AnimState:GetBuild()
-	return build ~= nil and Common.ALL_BIRDS[build] == true
+	return Common.IsMountainBirdBuild(inst.AnimState:GetBuild())
 end
 
 local function FadeInstead(inst, time)
