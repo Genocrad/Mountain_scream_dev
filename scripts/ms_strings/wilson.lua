@@ -210,6 +210,7 @@ ___________________________DESCRIBE.MS_FROSTCREST = "A large bird from the snowy
 ___________________________DESCRIBE.MS_FEATHER_GREEN = "A green feather from a mountain bird."
 ___________________________DESCRIBE.MS_FEATHER_GREY = "A grey feather from a mountain bird."
 ___________________________DESCRIBE.MS_FEATHER_BROWN = "A brown feather from a mountain bird."
+___________________________DESCRIBE.MS_STONE_EGG = "An egg as hard as a rock. Something must have been eating a lot of stones."
 
 ___________________________ANNOUNCE.MS_MOUNTAIN_GOLEM_DEFEND_ABSORB = {
 	"Those charged sandblocks are absorbing the damage for it!",

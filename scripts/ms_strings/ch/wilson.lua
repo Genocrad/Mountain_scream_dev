@@ -210,6 +210,7 @@ ___________________________DESCRIBE.MS_FROSTCREST = "一只来自雪峰的大鸟
 ___________________________DESCRIBE.MS_FEATHER_GREEN = "一根来自山地鸟的绿色羽毛。"
 ___________________________DESCRIBE.MS_FEATHER_GREY = "一根来自山地鸟的灰色羽毛。"
 ___________________________DESCRIBE.MS_FEATHER_BROWN = "一根来自山地鸟的棕色羽毛。"
+___________________________DESCRIBE.MS_STONE_EGG = "一颗像石头一样硬的蛋。"
 
 ___________________________ANNOUNCE.MS_MOUNTAIN_GOLEM_DEFEND_ABSORB = {
 	"那些充能石塔在替它挡伤害！",

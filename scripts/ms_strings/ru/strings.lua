@@ -173,6 +173,7 @@ ______________NAMES.MS_FROSTCREST = "Морозный хохолок"
 ______________NAMES.MS_FEATHER_GREEN = "Зелёное перо"
 ______________NAMES.MS_FEATHER_GREY = "Серое перо"
 ______________NAMES.MS_FEATHER_BROWN = "Коричневое перо"
+______________NAMES.MS_STONE_EGG = "Каменное яйцо"
 
 ______________NAMES.MOUNTAIN_TOP = "Горная вершина"
 

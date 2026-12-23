@@ -173,6 +173,7 @@ ______________NAMES.MS_FROSTCREST = "Frostcrest"
 ______________NAMES.MS_FEATHER_GREEN = "Green Feather"
 ______________NAMES.MS_FEATHER_GREY = "Grey Feather"
 ______________NAMES.MS_FEATHER_BROWN = "Brown Feather"
+______________NAMES.MS_STONE_EGG = "Stone Egg"
 
 ______________NAMES.MOUNTAIN_TOP = "Mountain Top"
 

@@ -173,6 +173,7 @@ ______________NAMES.MS_FROSTCREST = "霜冠鸟"
 ______________NAMES.MS_FEATHER_GREEN = "绿色羽毛"
 ______________NAMES.MS_FEATHER_GREY = "灰色羽毛"
 ______________NAMES.MS_FEATHER_BROWN = "棕色羽毛"
+______________NAMES.MS_STONE_EGG = "石蛋"
 
 ______________NAMES.MOUNTAIN_TOP = "山顶"
 
