@@ -7,15 +7,15 @@ local assets = {
 }
 
 local prefabs = {
-	"meat",
+	"drumstick",
 	"feather_robin_winter",
 	"berries",
 	"berries_juicy",
 }
 
 SetSharedLootTable("ms_frostcrest", {
-	{ "meat", 1.00 },
-	{ "meat", 1.00 },
+	{ "drumstick", 1.00 },
+	{ "drumstick", 1.00 },
 	{ "feather_robin_winter", 1.00 },
 })
 
