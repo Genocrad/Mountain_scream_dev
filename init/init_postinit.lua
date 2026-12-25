@@ -4,6 +4,7 @@ modimport("postinit/wx78_moduledefs")
 
 modimport("postinit/sim")
 modimport("postinit/lightwatcher")
+modimport("postinit/ms_light")
 modimport("postinit/prefabs/player_common")
 modimport("postinit/prefabs/wortox")
 modimport("postinit/prefabs/wolfgang")
@@ -21,7 +22,8 @@ modimport("postinit/prefabs/caverain")
 modimport("postinit/prefabs/player_classified")
 modimport("postinit/prefabs/spawnlight_multiplayer")
 modimport("postinit/prefabs/wortox_soul_fns")
-
+modimport("postinit/prefabs/boneshard")
+modimport("postinit/prefabs/world")
 
 modimport("postinit/stategraphs/wilson")
 modimport("postinit/stategraphs/wilson_client")

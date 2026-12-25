@@ -537,6 +537,21 @@ TUNING.MS_SPAWNKEYS = {
       distributeprefabs = {},
     }
   },
+  crystal = {
+    ground = {
+      distributepercent = 0.2,
+      distributeprefabs = {
+        ms_crystal_rock = 3.0,
+		mountain_stalagmite = 1.0,
+      },
+    },
+    walls = {
+      distributepercent = 0.3,
+      distributeprefabs = {
+        ms_wall_stone = 1.0,
+      },
+    }
+  },
   level_11 = {
     ground = {
 			distributepercent = 0.22,
@@ -615,12 +630,24 @@ end
 -- Register prefabs with {prefab, x, y, z, rot, customfn}
 -- I ended up not using tags for now, but im sure it will get some use.
 TUNING.NONRND_ROOMS = {
+  crystal_cave = {
+    form = {"round", "tri", "rect"},
+    --doors = "_bone",
+    spawnkey = "crystal",
+    --fn = SwapDoor,
+    checkfn = function(depth, level, tags) if depth > 1 and math.random()>0.9 then return true end return false end,
+    --tags = {"screamer_lair"},
+    max_count = 5,
+    min_count = 2,
+    prefabs = {
+    }
+  },
   screamer_throne = {
     form = {"round", "tri", "rect"},
     doors = "_bone",
     spawnkey = "bone",
     fn = SwapDoor,
-    checkfn = function(depth, level, tags) if depth > 3 and math.random()>0.05 then return true end return false end,
+    checkfn = function(depth, level, tags) if depth > 3 and math.random()>0.9 then return true end return false end,
     tags = {"screamer_lair"},
     max_count = 1,
     min_count = 1,
@@ -1348,6 +1375,8 @@ TUNING.SCREAMERHAT = {
   COUNTER_VARIANCE = 2,
   DECAY = 20,
   HEAL = 4,
+  THROW_RANGE = 8,
+  SPEED = 18,
 }
 
 -- Special sewing kit
@@ -1375,6 +1404,10 @@ TUNING.MOUNTAIN_SUPER_GILDEDTOOL = {
 	AXE_USES = 1500,
 	PICKAXE_USES = 600,
 	SHOVEL_USES = 375,
+}
+
+TUNING.MS_CRYSTAL = {
+	STACK_SIZE = 10
 }
 
 -- mountain_cockroach 数值（参考 Hamlet weevole：短距索敌 + 冷却后拉开）
@@ -1426,6 +1459,15 @@ TUNING.MOUNTAIN_STALAGMITE = {
 	WORK_3 = TUNING.ROCKS_MINE_LOW,
 }
 
+TUNING.MS_CRYSTAL_ROCK = {
+	WORK_1 = TUNING.ROCKS_MINE,
+	WORK_2 = TUNING.ROCKS_MINE_MED,
+	WORK_3 = TUNING.ROCKS_MINE_LOW,
+	REGEN_PERIOD = TUNING.TOTAL_DAY_TIME * 3,
+	REGEN_VARIANCE = TUNING.TOTAL_DAY_TIME * 0.5,
+	CHILDREGEN_TIME = TUNING.SEG_TIME * 6,
+}
+
 -- mountain_goat 数值（对齐未充电电羊，攻击附带玩家击退）
 
 TUNING.MOUNTAIN_GOATHERD = {
@@ -1456,6 +1498,15 @@ TUNING.MOUNTAIN_ICEGOAT = {
 	THAW_TIME = TUNING.TOTAL_DAY_TIME * 3,        -- 非冬天变身冰羊后，自动变回普通羊的时间
 	SHARE_TARGET_DIST = 30,                       -- 集体仇恨分享距离
 	MAX_TARGET_SHARES = 5,                        -- 最多拉多少只冰羊入战
+}
+
+TUNING.MS_CRYSTAL_SHOCKER = {
+  WALK_SPEED = 2,
+  RUN_SPEED = 3,
+  HEALTH = 500,
+  DAMAGE = 20,
+  SHOCKER_START_TIMER = 10,
+  SHOCKER_DURATION = 5,
 }
 
 -- mountain_golem 数值

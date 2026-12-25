@@ -97,7 +97,6 @@ AddPrefabPostInit("cave", function(inst)
   inst:AddComponent("ms_birdspawner")
   inst:AddComponent("avalanchecontroller")
   inst:AddComponent("mountainscreamerspawner")
-  inst:AddComponent("bonefurniturewatcher")
   
   inst.onterraformingfinished = onterraformingfinished
   inst:ListenForEvent("terraforming_finished", inst.onterraformingfinished)

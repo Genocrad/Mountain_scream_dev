@@ -238,7 +238,12 @@ end
 if STRINGS.ACTIONS.MS_SMELT == nil then
 	STRINGS.ACTIONS.MS_SMELT = is_chinese and "炼制" or (locale == "ru" and "Плавить" or "Smelt")
 end
-
+if STRINGS.SPELLS.MS_THROW_BONE == nil then
+	STRINGS.SPELLS.MS_THROW_BONE = is_chinese and "炼制" or (locale == "ru" and "Кинуть Кости" or "Throw Bones") -- XK, fix pls
+end
+if STRINGS.ACTIONS.MS_THROW_BONE == nil then
+	STRINGS.ACTIONS.MS_THROW_BONE = is_chinese and "炼制" or (locale == "ru" and "Кинуть" or "Throw")
+end
 local old_hammer_stroverridefn = ACTIONS.HAMMER.stroverridefn
 ACTIONS.HAMMER.stroverridefn = function(act)
 	if act.target ~= nil and act.target:HasTag("ms_anvil") then
@@ -259,7 +264,16 @@ ACTIONS.COOK.stroverridefn = function(act)
 		return old_cook_stroverridefn(act)
 	end
 end
-
+-- Override "READ" for a cast
+local old_cast_stroverridefn = ACTIONS.USESPELLBOOK.stroverridefn
+ACTIONS.USESPELLBOOK.stroverridefn = function(act)
+	if (act.invobject and act.invobject.prefab == "boneshard") then
+		return STRINGS.ACTIONS.MS_THROW_BONE
+	end
+	if old_cast_stroverridefn ~= nil then
+		return old_cast_stroverridefn(act)
+	end
+end
 
 -- Stuff to consume armor 
 local MS_ARMOR_EAT = Action({ priority = 10})

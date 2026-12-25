@@ -73,6 +73,9 @@ PrefabFiles = {
 	"mountain_butterfly",
 	"mountain_stalactite",
 	"mountain_stalagmite",
+	"ms_crystal_shocker",
+	"ms_crystal_rock",
+	"ms_crystal",
   -- bone decor
   "ms_bone_table",
   "ms_bone_chair",
@@ -119,7 +122,6 @@ PrefabFiles = {
 	"mountain_wooden_box",
   "ms_wall_bush",
   "ms_wall_stone",
-  "ms_wall_cliff_stone",
   "ms_broken_pillar",
   "ms_ore_rocks",
   "ms_geode_ore",
@@ -132,6 +134,8 @@ PrefabFiles = {
   "ms_weird_bones",
   "screamer_totem",
   "screamerhat",
+  "ms_bone_proj",
   "ms_blood_player",
   "screamer_sewingkit",
+  "ms_refractory_gem",
 }

@@ -683,6 +683,7 @@ AddRecipe2("ms_bone_table", { Ingredient("log", 2), Ingredient("rope", 1), Ingre
 AddRecipe2("ms_bone_chair", { Ingredient("log", 1), Ingredient("boneshard", 2)}, TECH.NONE, {nounlock=true, builder_tag="bonemolder", placer="ms_bone_chair_placer", min_spacing=1.8})
 AddRecipe2("ms_bone_flowervase", { Ingredient("boneshard", 2)}, TECH.NONE, {nounlock=true, builder_tag="bonemolder"})
 AddRecipe2("ms_bone_torch", { Ingredient("twigs", 4), Ingredient("charcoal", 1), Ingredient("boneshard", 2)}, TECH.NONE, {nounlock=true, builder_tag="bonemolder", placer="ms_bone_torch_placer", min_spacing=1.8})
+AddRecipe2("ms_refractory_gem_kit", { Ingredient("ms_crystal", 8), Ingredient("ms_copper_detail", 2)}, TECH.SCIENCE_TWO, {numtogive=4}, {"STRUCTURES", "DECOR"})
 
 -- Misc Items
 AddRecipe2("screamer_totem", { Ingredient("ms_weird_bone_1", 1),  Ingredient("ms_weird_bone_2", 1),  Ingredient("ms_weird_bone_3", 1),  Ingredient("screamer_hair", 1)}, TECH.MAGIC_THREE, nil, {"MAGIC"})

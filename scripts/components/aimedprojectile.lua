@@ -7,6 +7,7 @@ local AimedProjectile = Class(function(self, inst)
 	self.damage = 0
 
 	self.speed = 20
+  self.yspeed = 0
 	self.hitdist = 1
 	self.range = 15
 	self.launchoffset = nil
@@ -113,7 +114,7 @@ function AimedProjectile:Throw(owner, pos, data)
 		self.inst.Physics:Stop()
 		SetFlightVelocity(self)
 	else
-		self.inst.Physics:SetMotorVel(self.speed, 0, 0)
+		self.inst.Physics:SetMotorVel(self.speed, self.yspeed, 0)
 	end
 
 	self.inst:StartUpdatingComponent(self)

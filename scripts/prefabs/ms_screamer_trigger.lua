@@ -1,6 +1,6 @@
 local function OnUpdate(inst, dt)
   for k, v in pairs(AllPlayers) do
-    if inst:GetDistanceSqToInst(v) < 400 then
+    if inst:GetDistanceSqToInst(v) < 400 and not inst.components.timer:TimerExists("start_pursuit") then
       inst.components.timer:StartTimer("start_pursuit", 400)
     end
   end

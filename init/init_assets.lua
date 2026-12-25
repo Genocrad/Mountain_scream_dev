@@ -192,6 +192,8 @@ local MOUNTAIN_ITEMS = {
   "ms_bone_flowervase",
   "ms_bone_chair",
   "ms_bone_table",
+  "ms_crystal",
+  "ms_refractory_gem_kit"
 }
 for _, v in ipairs(MOUNTAIN_ITEMS) do
 	RegisterInventoryItemAtlas(MOUNTAIN_ITEMS_ATLAS, v..".tex")

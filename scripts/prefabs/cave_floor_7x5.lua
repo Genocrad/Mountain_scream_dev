@@ -76,8 +76,10 @@ local function buildrect(triangles, x0 ,x1,z0,z1)
       phys:SetRestitution(0)
       phys:SetCollisionGroup(COLLISION.BOAT_LIMITS)
       phys:SetCollisionMask(
+        COLLISION.ITEMS,
         COLLISION.CHARACTERS,
-        COLLISION.WORLD
+        COLLISION.GIANTS,
+        COLLISION.OBSTACLES
       )
 
       inst.Physics:SetTriangleMesh(build_mesh_fn())

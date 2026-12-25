@@ -105,7 +105,11 @@ local DungeonMapOverwatch = Class(function(self, inst)
       self.level_limits_xn[12] = 50
       self.level_limits_yn[12] = 50
       self.level_limits_yp[12] = 50 
-      
+      self.level_limits_xp[13] = 50 -- Tau: No idea where lvl 13 comes from, and no desire to investigate rn
+      self.level_limits_xn[13] = 50
+      self.level_limits_yn[13] = 50
+      self.level_limits_yp[13] = 50 
+
       self._level_limits_xp:set({0, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50})
       self._level_limits_xn:set({0, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50})
       self._level_limits_yp:set({0, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50, 50})

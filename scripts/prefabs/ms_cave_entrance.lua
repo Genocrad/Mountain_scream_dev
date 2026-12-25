@@ -136,6 +136,7 @@ MakeTeleporter("ms_cave_exit_light", "", function(inst)
     inst.Light:SetColour(180/255, 195/255, 150/255)
     inst.persists = false
     inst.Transform:SetRotation(270)
+    inst.MiniMapEntity:SetIcon("ms_cave_exit.tex")
   end, function(inst) inst.components.teleporter.offset = 0 inst.components.teleporter.teleport_offset = {x = 0, y = 0, z=2} end),
 MakeTeleporter("ms_cave_entrance_vertical", "", function(inst)   
        MakeObstaclePhysics(inst, 4)
