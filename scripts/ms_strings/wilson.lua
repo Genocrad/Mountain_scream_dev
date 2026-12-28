@@ -69,6 +69,14 @@ ___________________________DESCRIBE.MS_APPLE_TREE = {
 }
 ___________________________DESCRIBE.MS_APPLE_TREE_SNOW = ___________________________DESCRIBE.MS_APPLE_TREE
 ___________________________DESCRIBE.MS_APPLE = "A fresh mountain apple."
+___________________________DESCRIBE.MS_WHITEBERRY = "Pale berries. Something about them looks suspicious."
+___________________________DESCRIBE.MS_WHITEBERRY_COOKED = "Roasting didn't make these look any safer."
+___________________________DESCRIBE.MS_RASPBERRY = "Sweet red raspberries."
+___________________________DESCRIBE.MS_RASPBERRY_COOKED = "Warm, sweet raspberries."
+___________________________DESCRIBE.MS_WHITEBERRY_BUSH = { GENERIC = "A bush bearing pale white berries.", BARREN = "It needs to be fertilized.", WITHERED = "Nothing will grow in this heat.", PICKED = "The berries will grow back.", BURNING = "It's on fire." }
+___________________________DESCRIBE.DUG_MS_WHITEBERRY_BUSH = "I can replant this bush."
+___________________________DESCRIBE.MS_RASPBERRY_BUSH = { GENERIC = "A bush bearing red raspberries.", BARREN = "It needs to be fertilized.", WITHERED = "Nothing will grow in this heat.", PICKED = "The berries will grow back.", BURNING = "It's on fire." }
+___________________________DESCRIBE.DUG_MS_RASPBERRY_BUSH = "I can replant this bush."
 ___________________________DESCRIBE.MS_APPLE_COOKED = "Warm and sweet."
 ___________________________DESCRIBE.MS_APPLE_DRIED = "Crispy slices."
 ___________________________DESCRIBE.MS_GOLDEN_APPLE = "I mine and crafted for it."

@@ -240,7 +240,17 @@ function M.IsFoodFor(bird, item)
 	return item:IsOnValidGround()
 end
 
-function M.IsDangerNearby(x, y, z)
+function M.IsDangerNearby(x, y, z, bird)
+	if bird ~= nil and bird.prefab == "ms_frostcrest" then
+		-- Frostcrests scare prey, but they do not scare themselves or each other.
+		local ents = TheSim:FindEntities(x, y, z, 8, DANGER_TAGS)
+		for _, ent in ipairs(ents) do
+			if not ent:HasTag("ms_frostcrest") then
+				return true
+			end
+		end
+		return false
+	end
 	return TheSim:CountEntities(x, y, z, 8, DANGER_TAGS) > 0
 end
 
@@ -253,10 +263,76 @@ function M.FindFood(bird, radius)
 	for _, item in ipairs(ents) do
 		if M.IsFoodFor(bird, item) then
 			local ix, iy, iz = item.Transform:GetWorldPosition()
-			if not M.IsDangerNearby(ix, iy, iz) then
+			if not M.IsDangerNearby(ix, iy, iz, bird) then
 				local dsq = bird:GetDistanceSqToInst(item)
 				if dsq < bestdsq then
 					best = item
+					bestdsq = dsq
+				end
+			end
+		end
+	end
+	return best
+end
+
+local SNOWPILE_TAGS = { "snowpile" }
+local SNOWPILE_CANT_TAGS = { "INLIMBO", "NOCLICK", "FX" }
+
+function M.IsSnowpilePresent(pile)
+	if pile == nil or not pile:IsValid() or pile:IsInLimbo()
+		or pile:HasAnyTag("INLIMBO", "NOCLICK")
+		or pile._falling or pile._digging or pile._removing then
+		return false
+	end
+	if pile.prefab == "mountain_snowpile" then
+		return true
+	end
+	if pile.prefab == "avalanche_snowpile" then
+		return (pile.pile_stage or 0) > 0 and pile.entity:IsVisible()
+	end
+	return false
+end
+
+function M.CanForageSnowpile(bird, pile)
+	if not M.IsSnowpilePresent(pile) then
+		return false
+	end
+	local now = GetTime()
+	if pile._ms_forage_cooldown ~= nil and now < pile._ms_forage_cooldown then
+		return false
+	end
+	if bird._ms_ignored_snowpiles ~= nil then
+		local until_time = bird._ms_ignored_snowpiles[pile]
+		if until_time ~= nil and now < until_time then
+			return false
+		end
+	end
+	local other = pile._ms_forager
+	if other ~= nil and other ~= bird and other:IsValid()
+		and other.sg ~= nil and other.sg:HasStateTag("ms_foraging") then
+		return false
+	end
+	return true
+end
+
+function M.IsNearSnowpile(bird, pile)
+	local radius = pile:GetPhysicsRadius(1.5) + bird:GetPhysicsRadius(0.25) + 1
+	return bird:GetDistanceSqToInst(pile) <= radius * radius
+end
+
+function M.FindSnowpile(bird, radius)
+	local x, y, z = bird.Transform:GetWorldPosition()
+	local level = M.GetLevel(x, z)
+	local ents = TheSim:FindEntities(x, y, z, radius, SNOWPILE_TAGS, SNOWPILE_CANT_TAGS)
+	local best = nil
+	local bestdsq = math.huge
+	for _, pile in ipairs(ents) do
+		if M.CanForageSnowpile(bird, pile) then
+			local px, py, pz = pile.Transform:GetWorldPosition()
+			if M.GetLevel(px, pz) == level and not M.IsDangerNearby(px, py, pz, bird) then
+				local dsq = bird:GetDistanceSqToInst(pile)
+				if dsq < bestdsq then
+					best = pile
 					bestdsq = dsq
 				end
 			end

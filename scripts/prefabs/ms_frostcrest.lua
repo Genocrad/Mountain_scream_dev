@@ -30,13 +30,16 @@ local sounds = {
 	distant = "dontstarve_DLC001/creatures/buzzard/distant",
 }
 
-local function OnAttacked(inst, data)
-	if data ~= nil and data.attacker ~= nil and data.attacker:IsValid()
-		and inst.components.combat ~= nil
-		and inst.components.combat:CanTarget(data.attacker)
-		and not (inst.components.health ~= nil and inst.components.health:IsDead()) then
-		inst.shouldGoAway = nil
-		inst.components.combat:SetTarget(data.attacker)
+local function OnAttacked(inst)
+	if inst.components.health ~= nil and not inst.components.health:IsDead() then
+		inst.shouldGoAway = true
+	end
+end
+
+local function OnHealthDelta(inst, data)
+	if data ~= nil and data.newpercent ~= nil and data.oldpercent ~= nil
+		and data.newpercent < data.oldpercent then
+		OnAttacked(inst)
 	end
 end
 
@@ -90,14 +93,26 @@ local function fn()
 	end
 
 	inst.sounds = sounds
+	inst._ms_forage_time = GetTime() + 2 + math.random() * 2
 	inst.lunar_mutation_chance = 0
 	inst.gestalt_possession_chance = 0
 
 	inst:AddComponent("health")
-	inst.components.health:SetMaxHealth(TUNING.BUZZARD_HEALTH)
+	inst.components.health:SetMaxHealth(200)
 
 	inst:AddComponent("combat")
-	inst.components.combat:SetDefaultDamage(TUNING.BUZZARD_DAMAGE)
+	local combat = inst.components.combat
+	-- Keep combat so the bird can still be attacked, but never let it fight.
+	combat:SetShouldAggroFn(function()
+		return false
+	end)
+	combat.TryAttack = function()
+		return false
+	end
+	combat.DoAttack = function()
+	end
+
+	inst.components.combat:SetDefaultDamage(0)
 	inst.components.combat:SetRange(TUNING.BUZZARD_ATTACK_RANGE)
 	inst.components.combat.hiteffectsymbol = "buzzard_body"
 	inst.components.combat:SetAttackPeriod(TUNING.BUZZARD_ATTACK_PERIOD)
@@ -120,6 +135,7 @@ local function fn()
 	inst:AddComponent("drownable")
 
 	inst:ListenForEvent("attacked", OnAttacked)
+	inst:ListenForEvent("healthdelta", OnHealthDelta)
 
 	MakeMediumBurnableCharacter(inst, "buzzard_body")
 	MakeMediumFreezableCharacter(inst, "buzzard_body")

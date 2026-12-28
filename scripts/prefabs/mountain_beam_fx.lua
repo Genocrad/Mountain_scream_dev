@@ -213,6 +213,7 @@ local function ApplyBeamDotDamage(inst, target, attacker, dt)
 		return
 	end
 
+	dmg = dmg * require("ms_blowdart_common").GetDamageMultiplier(attacker)
 	target.components.health:DoDelta(-dmg, false, inst.nameoverride, nil, attacker)
 
 	inst.dotacc[target] = (inst.dotacc[target] or 0) + dmg

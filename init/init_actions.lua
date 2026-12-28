@@ -364,3 +364,14 @@ AddComponentAction("USEITEM", "inventoryitem", function(inst, doer, target, acti
 	end
 	table.insert(actions, ACTIONS.FEED)
 end)
+
+------------------------------------------------------------------------------------------------------------------------
+-- 霜冠鸟：啄雪堆寻找浆果
+
+local MS_FROSTCREST_FORAGE = Action()
+MS_FROSTCREST_FORAGE.id = "MS_FROSTCREST_FORAGE"
+MS_FROSTCREST_FORAGE.str = "Forage"
+MS_FROSTCREST_FORAGE.fn = function(act)
+	return false
+end
+AddAction(MS_FROSTCREST_FORAGE)

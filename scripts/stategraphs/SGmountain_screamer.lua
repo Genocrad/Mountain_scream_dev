@@ -275,6 +275,7 @@ local function DoScreamDrain(inst)
 			local is_player = v:HasTag("player")
 			local dmg = is_player and player_dmg or creature_dmg
 			local hp_before = v.components.health.currenthealth
+			dmg = dmg * require("ms_blowdart_common").GetDamageMultiplier(inst)
 			v.components.health:DoDelta(-dmg, false, "mountain_screamer_scream", false, inst, true)
 			local dealt = math.max(0, hp_before - v.components.health.currenthealth)
 			local heal = dealt * heal_ratio
@@ -1554,7 +1555,7 @@ local states =
         if inst.grabtarget:IsValid() and not inst.grabtarget.components.health:IsDead() then
           inst.SoundEmitter:PlaySound("ms_sfx/ms_fx/screamer_chew")
           DoHurtSound(inst.grabtarget)
-          inst.grabtarget.components.health:DoDelta(-TUNING.MOUNTAIN_SCREAMER.DAMAGE_CHOMP)
+          inst.grabtarget.components.health:DoDelta(-TUNING.MOUNTAIN_SCREAMER.DAMAGE_CHOMP * require("ms_blowdart_common").GetDamageMultiplier(inst))
           inst.components.health:DoDelta(TUNING.MOUNTAIN_SCREAMER.EAT_HEAL_SMALL)
         end
       end),
@@ -1562,14 +1563,14 @@ local states =
         if inst.grabtarget:IsValid() and not inst.grabtarget.components.health:IsDead() then 
           inst.SoundEmitter:PlaySound("ms_sfx/ms_fx/screamer_chew")
           DoHurtSound(inst.grabtarget)
-          inst.grabtarget.components.health:DoDelta(-TUNING.MOUNTAIN_SCREAMER.DAMAGE_CHOMP)
+          inst.grabtarget.components.health:DoDelta(-TUNING.MOUNTAIN_SCREAMER.DAMAGE_CHOMP * require("ms_blowdart_common").GetDamageMultiplier(inst))
           inst.components.health:DoDelta(TUNING.MOUNTAIN_SCREAMER.EAT_HEAL_SMALL)
         end
       end),
       FrameEvent(102, function(inst)
         if inst.grabtarget:IsValid() and not inst.grabtarget.components.health:IsDead() then
           inst.SoundEmitter:PlaySound("ms_sfx/ms_fx/screamer_chew")
-          inst.grabtarget.components.health:DoDelta(-TUNING.MOUNTAIN_SCREAMER.DAMAGE_CHOMP)
+          inst.grabtarget.components.health:DoDelta(-TUNING.MOUNTAIN_SCREAMER.DAMAGE_CHOMP * require("ms_blowdart_common").GetDamageMultiplier(inst))
           inst.components.health:DoDelta(TUNING.MOUNTAIN_SCREAMER.EAT_HEAL_SMALL)
           DoHurtSound(inst.grabtarget)      
           if inst.grabtarget:HasTag("player") then

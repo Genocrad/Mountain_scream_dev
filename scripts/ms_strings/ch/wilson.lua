@@ -69,6 +69,14 @@ ___________________________DESCRIBE.MS_APPLE_TREE = {
 }
 ___________________________DESCRIBE.MS_APPLE_TREE_SNOW = ___________________________DESCRIBE.MS_APPLE_TREE
 ___________________________DESCRIBE.MS_APPLE = "一个新鲜的山地苹果。"
+___________________________DESCRIBE.MS_WHITEBERRY = "白色的浆果，看起来有点可疑。"
+___________________________DESCRIBE.MS_WHITEBERRY_COOKED = "烤过之后，看起来还是不太安全。"
+___________________________DESCRIBE.MS_RASPBERRY = "甜美的红色覆盆子。"
+___________________________DESCRIBE.MS_RASPBERRY_COOKED = "温热香甜的覆盆子。"
+___________________________DESCRIBE.MS_WHITEBERRY_BUSH = { GENERIC = "一丛结着白色浆果的灌木。", BARREN = "它需要施肥。", WITHERED = "这么热，什么都长不出来。", PICKED = "浆果还会再长出来的。", BURNING = "它着火了。" }
+___________________________DESCRIBE.DUG_MS_WHITEBERRY_BUSH = "我可以把这丛灌木重新种下。"
+___________________________DESCRIBE.MS_RASPBERRY_BUSH = { GENERIC = "一丛结着红色覆盆子的灌木。", BARREN = "它需要施肥。", WITHERED = "这么热，什么都长不出来。", PICKED = "浆果还会再长出来的。", BURNING = "它着火了。" }
+___________________________DESCRIBE.DUG_MS_RASPBERRY_BUSH = "我可以把这丛灌木重新种下。"
 ___________________________DESCRIBE.MS_APPLE_COOKED = "又暖又甜。"
 ___________________________DESCRIBE.MS_APPLE_DRIED = "脆脆的薄片。"
 ___________________________DESCRIBE.MS_GOLDEN_APPLE = "为了它我可是又挖矿又制作的。"
