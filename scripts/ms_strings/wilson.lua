@@ -77,6 +77,9 @@ ___________________________DESCRIBE.MS_WHITEBERRY_BUSH = { GENERIC = "A bush bea
 ___________________________DESCRIBE.DUG_MS_WHITEBERRY_BUSH = "I can replant this bush."
 ___________________________DESCRIBE.MS_RASPBERRY_BUSH = { GENERIC = "A bush bearing red raspberries.", BARREN = "It needs to be fertilized.", WITHERED = "Nothing will grow in this heat.", PICKED = "The berries will grow back.", BURNING = "It's on fire." }
 ___________________________DESCRIBE.DUG_MS_RASPBERRY_BUSH = "I can replant this bush."
+___________________________DESCRIBE.MS_BRACKET_FUNGUS_TREE = { GENERIC = "A towering cluster of shelf-like fungi.", CHOPPED = "All that's left is a stump." }
+___________________________DESCRIBE.MS_BRACKET_FUNGUS = "Eating this might slow me down."
+___________________________DESCRIBE.MS_BRACKET_FUNGUS_COOKED = "Roasted, but it still looks draining."
 ___________________________DESCRIBE.MS_APPLE_COOKED = "Warm and sweet."
 ___________________________DESCRIBE.MS_APPLE_DRIED = "Crispy slices."
 ___________________________DESCRIBE.MS_GOLDEN_APPLE = "I mine and crafted for it."

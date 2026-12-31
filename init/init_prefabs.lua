@@ -92,6 +92,8 @@ PrefabFiles = {
 	"ms_apple",
 	"ms_berries",
 	"ms_berrybushes",
+	"ms_bracket_fungus_tree",
+	"ms_bracket_fungus",
 	"mountain_yoth_lance",
 	"mountain_wathgrithr_shield",
 	"mountain_armor_copper",

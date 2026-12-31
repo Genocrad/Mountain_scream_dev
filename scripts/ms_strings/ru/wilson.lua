@@ -77,6 +77,9 @@ ___________________________DESCRIBE.MS_WHITEBERRY_BUSH = { GENERIC = "Куст �
 ___________________________DESCRIBE.DUG_MS_WHITEBERRY_BUSH = "Я могу пересадить этот куст."
 ___________________________DESCRIBE.MS_RASPBERRY_BUSH = { GENERIC = "Куст с красной малиной.", BARREN = "Его нужно удобрить.", WITHERED = "В такую жару ничего не растёт.", PICKED = "Ягоды ещё вырастут.", BURNING = "Он горит." }
 ___________________________DESCRIBE.DUG_MS_RASPBERRY_BUSH = "Я могу пересадить этот куст."
+___________________________DESCRIBE.MS_BRACKET_FUNGUS_TREE = { GENERIC = "Огромная гроздь грибов-трутовиков.", CHOPPED = "Остался только пенёк." }
+___________________________DESCRIBE.MS_BRACKET_FUNGUS = "Если я это съем, могу стать медлительным."
+___________________________DESCRIBE.MS_BRACKET_FUNGUS_COOKED = "Поджарил, но сил это вряд ли прибавит."
 ___________________________DESCRIBE.MS_APPLE_COOKED = "Тёплое и сладкое."
 ___________________________DESCRIBE.MS_APPLE_DRIED = "Хрустящие ломтики."
 ___________________________DESCRIBE.MS_GOLDEN_APPLE = "Весит тонну."

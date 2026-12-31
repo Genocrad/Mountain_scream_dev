@@ -649,7 +649,7 @@ AddRecipe2("mountain_wathgrithr_shield", { Ingredient("ms_bronze_detail", 2), In
 AddRecipe2("mountain_windhorn", { Ingredient("ms_bronze_detail", 1), Ingredient("mountain_goapaca_horn", 1), Ingredient("goose_feather", 3)}, TECH.SCIENCE_TWO,  nil, {"WEAPONS", "MAGIC"})
 AddRecipe2("ms_blowdart_green", { Ingredient("ms_whiteberry", 1, "images/inventoryimages/mountain_items.xml"), Ingredient("cutreeds", 2), Ingredient("ms_feather_green", 1, "images/inventoryimages/mountain_items.xml") }, TECH.SCIENCE_TWO, { atlas = "images/inventoryimages/mountain_items.xml", image = "ms_blowdart_green.tex" }, { "WEAPONS" })
 AddRecipe2("ms_blowdart_grey", { Ingredient("flint", 1), Ingredient("cutreeds", 2), Ingredient("ms_feather_grey", 1, "images/inventoryimages/mountain_items.xml") }, TECH.SCIENCE_TWO, { atlas = "images/inventoryimages/mountain_items.xml", image = "ms_blowdart_grey.tex" }, { "WEAPONS" })
-AddRecipe2("ms_blowdart_brown", { Ingredient("green_cap", 1), Ingredient("cutreeds", 2), Ingredient("ms_feather_brown", 1, "images/inventoryimages/mountain_items.xml") }, TECH.SCIENCE_TWO, { atlas = "images/inventoryimages/mountain_items.xml", image = "ms_blowdart_brown.tex" }, { "WEAPONS" })
+AddRecipe2("ms_blowdart_brown", { Ingredient("ms_bracket_fungus", 1, "images/inventoryimages/mountain_items.xml"), Ingredient("cutreeds", 2), Ingredient("ms_feather_brown", 1, "images/inventoryimages/mountain_items.xml") }, TECH.SCIENCE_TWO, { atlas = "images/inventoryimages/mountain_items.xml", image = "ms_blowdart_brown.tex" }, { "WEAPONS" })
 
 -- Armour
 AddRecipe2("mountain_helmet_copper", { Ingredient("ms_bronze_detail", 2) }, TECH.SCIENCE_TWO, nil, {"ARMOUR"})

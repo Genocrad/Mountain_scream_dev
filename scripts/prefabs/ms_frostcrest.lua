@@ -70,7 +70,11 @@ local function fn()
 	inst.entity:AddAnimState()
 	inst.entity:AddSoundEmitter()
 	inst.entity:AddDynamicShadow()
+	inst.entity:AddMiniMapEntity()
 	inst.entity:AddNetwork()
+
+	inst.MiniMapEntity:SetIcon("ms_frostcrest.tex")
+	inst.MiniMapEntity:SetCanUseCache(false)
 
 	inst.DynamicShadow:SetSize(1.25, 0.75)
 	inst.Transform:SetFourFaced()

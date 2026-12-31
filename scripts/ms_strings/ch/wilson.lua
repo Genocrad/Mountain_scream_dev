@@ -77,6 +77,9 @@ ___________________________DESCRIBE.MS_WHITEBERRY_BUSH = { GENERIC = "一丛结�
 ___________________________DESCRIBE.DUG_MS_WHITEBERRY_BUSH = "我可以把这丛灌木重新种下。"
 ___________________________DESCRIBE.MS_RASPBERRY_BUSH = { GENERIC = "一丛结着红色覆盆子的灌木。", BARREN = "它需要施肥。", WITHERED = "这么热，什么都长不出来。", PICKED = "浆果还会再长出来的。", BURNING = "它着火了。" }
 ___________________________DESCRIBE.DUG_MS_RASPBERRY_BUSH = "我可以把这丛灌木重新种下。"
+___________________________DESCRIBE.MS_BRACKET_FUNGUS_TREE = { GENERIC = "一大簇层层叠叠的多孔菌。", CHOPPED = "只剩下一个树桩了。" }
+___________________________DESCRIBE.MS_BRACKET_FUNGUS = "吃了这个可能会让我变迟钝。"
+___________________________DESCRIBE.MS_BRACKET_FUNGUS_COOKED = "烤过了，看起来还是会让人没力气。"
 ___________________________DESCRIBE.MS_APPLE_COOKED = "又暖又甜。"
 ___________________________DESCRIBE.MS_APPLE_DRIED = "脆脆的薄片。"
 ___________________________DESCRIBE.MS_GOLDEN_APPLE = "为了它我可是又挖矿又制作的。"

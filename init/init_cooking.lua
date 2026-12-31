@@ -70,6 +70,7 @@ AddIngredientValues({"mountain_monster_drumstick"}, { meat = .5, monster = 1 }, 
 -- 苹果：1 水果度（烤后同值）；苹果干：1 水果度；大苹果：2 水果度
 AddIngredientValues({"ms_apple"}, { fruit = 1 }, true)
 AddIngredientValues({"ms_whiteberry", "ms_whiteberry_cooked", "ms_raspberry", "ms_raspberry_cooked"}, { fruit = .5 })
+AddIngredientValues({"ms_bracket_fungus", "ms_bracket_fungus_cooked"}, { veggie = .5 })
 AddIngredientValues({"ms_apple_dried"}, { fruit = 1 })
 AddIngredientValues({"ms_big_apple"}, { fruit = 2 })
 

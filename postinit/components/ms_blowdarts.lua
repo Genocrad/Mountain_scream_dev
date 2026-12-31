@@ -35,9 +35,9 @@ function Combat:GetAttacked_Internal(attacker, damage, weapon, stimuli, spdamage
 	elseif self.redirected_from == nil then
 		-- Redirected damage was already reduced before being transferred.
 		local mult = Common.GetDamageMultiplier(attacker)
-		if mult == 1 and weapon == nil and attacker ~= nil and attacker:IsValid()
+		if weapon == nil and attacker ~= nil and attacker:IsValid()
 			and attacker.components.rider ~= nil and attacker.components.rider:IsRiding() then
-			mult = Common.GetDamageMultiplier(attacker.components.rider:GetMount())
+			mult = mult * Common.GetDamageMultiplier(attacker.components.rider:GetMount())
 		end
 		if mult ~= 1 then
 			if damage ~= nil and damage > 0 then

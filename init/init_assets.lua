@@ -172,6 +172,8 @@ local MOUNTAIN_ITEMS = {
 	"ms_raspberry",
 	"ms_raspberry_cooked",
 	"ms_raspberry_bush",
+	"ms_bracket_fungus",
+	"ms_bracket_fungus_cooked",
 	"ms_apple_pie",
 	"ms_caramel_apple",
 	"ms_poisoned_apple",

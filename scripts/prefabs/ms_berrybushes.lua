@@ -237,7 +237,7 @@ local function createbush(name, build, berryname)
             inst:AddTag("quagmire_wildplant")
         end
 
-        inst.MiniMapEntity:SetIcon("berrybush.png")
+        inst.MiniMapEntity:SetIcon(build..".tex")
 
         inst.AnimState:SetBank(build)
         inst.AnimState:SetBuild(build)
